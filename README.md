@@ -34,3 +34,18 @@ cd mobile && npm install && npx expo start                   # scan the QR with 
 - Model `claude-opus-5-5` at low effort. Cheaper option: set `ILM_MODEL=claude-haiku-5-5` (about 40x cheaper per lesson; test quality first).
 - Usage counters reset when the server restarts. Fine for testing; add a database before a big launch.
 - Apple sometimes rejects apps that are "just a website". The native reminder and voice help; adding accounts and in-app purchases later helps more.
+
+## Accounts and subscriptions
+Everything below is optional. Until it is set up, everyone is a guest (8 AI uses a day per phone) and "Upgrade" says payments open soon.
+
+| Plan | Price (guess) | Daily AI uses | Extras |
+|---|---|---|---|
+| Guest / Free | AED 0 | 8 / 10 | 1 business plan and 1 role path a day |
+| Plus | AED 25/mo, 199/yr | 100 | unlimited role paths |
+| Founder | AED 79/mo, 699/yr | 250 | unlimited business plans |
+
+**Sign-in (Supabase, free):** create a project at supabase.com, run `server/setup.sql` in the SQL Editor, and in Authentication → Email templates add `{{ .Token }}` to the Magic Link email so people get a 6-digit code. Then set on Render: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (public) and `SUPABASE_SERVICE_KEY` (secret).
+
+**Payments (Stripe, needs a UAE trade licence):** create 4 recurring prices (Plus/Founder, monthly/yearly, AED), then set on Render: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PLUS_MONTH`, `STRIPE_PRICE_PLUS_YEAR`, `STRIPE_PRICE_FOUNDER_MONTH`, `STRIPE_PRICE_FOUNDER_YEAR`, and a webhook to `https://<your-site>/v1/stripe-webhook` (events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted) with its `STRIPE_WEBHOOK_SECRET`.
+
+**App stores:** Apple and Google require their own in-app purchase system for digital subscriptions bought inside a phone app. The website subscriptions work now; the store apps will need in-app purchases (e.g. RevenueCat) before launch.

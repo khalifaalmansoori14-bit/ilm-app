@@ -46,6 +46,7 @@ rep('</style>', """
 rep("noAI:'AI lessons need Claude’s permission. Here is a sample lesson so you can try the app.'", "noAI:'Can’t reach Ilm right now. Here is a sample lesson so you can try the app.'")
 rep("noAI:'الدروس بالذكاء الاصطناعي تحتاج إذن Claude. هذا درس تجريبي لتجربة التطبيق.'", "noAI:'تعذّر الاتصال بـ Ilm الآن. هذا درس تجريبي لتجربة التطبيق.'")
 # platform adapter runs before the app
-rep('<script>\n{', '<script>\n' + adapter.read_text() + '\n</script>\n<script>\nif("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});\n{')
+account = adapter.with_name('account.js').read_text()
+rep('<script>\n{', '<script src="/supabase.js"></script>\n<script>\n' + adapter.read_text() + '\n' + account + '\n</script>\n<script>\nif("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});\n{')
 out.write_text(s)
 print('ok', len(s))

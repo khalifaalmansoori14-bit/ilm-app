@@ -6,14 +6,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
+import { authOn, authConfig, userFrom, planOf, kindOf, take, usage, LIMITS } from "./accounts.mjs";
+import { paymentsOn, checkout, portal, webhook } from "./payments.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
 const PORT = Number(process.env.PORT || 8787);
 const MODEL = process.env.ILM_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.ILM_EFFORT || "low"; // lessons are short; low keeps them fast and cheap
-const PER_DEVICE_DAILY = Number(process.env.ILM_DEVICE_DAILY || 30); // AI calls per phone per day (a lesson is about 2)
-const GLOBAL_DAILY = Number(process.env.ILM_GLOBAL_DAILY || 3000); // hard cap for the whole app per day, protects your bill
 const MAX_PROMPT = 24000;
 
 // Saved answers: the same request (e.g. the same topic or first lesson) is answered from memory for free.
@@ -27,19 +27,6 @@ const client = hasKey ? new Anthropic() : null;
 
 const SYSTEM = `You are the engine of Ilm, a learning app with short visual lessons across 12 fields of knowledge, business roadmaps and learning paths.
 Follow the app's request exactly and return only what it asks for (usually JSON or a single SVG). Stay on education. If a request is not about learning, explaining, a business plan or a learning path, reply with {"error":"off_topic"}.`;
-
-// --- simple daily counters (in memory; resets on restart and at midnight UTC) ---
-let day = new Date().toISOString().slice(0, 10);
-let used = new Map();
-let total = 0;
-function allow(device) {
-  const d = new Date().toISOString().slice(0, 10);
-  if (d !== day) { day = d; used = new Map(); total = 0; }
-  const n = used.get(device) || 0;
-  if (n >= PER_DEVICE_DAILY || total >= GLOBAL_DAILY) return false;
-  used.set(device, n + 1); total++;
-  return true;
-}
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".css": "text/css" };
 
@@ -55,10 +42,20 @@ async function serveStatic(req, res) {
   } catch { res.writeHead(404, { "content-type": "text/plain" }).end("Not found"); }
 }
 
-async function readJson(req) {
+async function readRaw(req) {
   let raw = "";
   for await (const chunk of req) { raw += chunk; if (raw.length > MAX_PROMPT * 2) throw new Error("too big"); }
-  return JSON.parse(raw);
+  return raw;
+}
+const readJson = async req => JSON.parse(await readRaw(req));
+const json = (res, code, obj) => res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(obj));
+const deviceOf = req => String(req.headers["x-ilm-device"] || req.socket.remoteAddress || "anon").slice(0, 80);
+const originOf = req => process.env.PUBLIC_URL || ("https://" + (req.headers["x-forwarded-host"] || req.headers.host));
+
+async function who(req) {
+  const user = await userFrom(req);
+  const plan = await planOf(user);
+  return { user, plan, id: user ? "u:" + user.id : "d:" + deviceOf(req) };
 }
 
 async function sample(req, res) {
@@ -73,8 +70,10 @@ async function sample(req, res) {
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ilm-cache": "hit" }).end(text);
     return;
   }
-  const device = String(req.headers["x-ilm-device"] || req.socket.remoteAddress || "anon").slice(0, 80);
-  if (!allow(device)) { res.writeHead(429, { "content-type": "text/plain" }).end("daily limit"); return; }
+  const w = await who(req);
+  const no = take(w.id, w.plan, kindOf(prompt));
+  if (no === "busy") { res.writeHead(429, { "content-type": "text/plain" }).end("busy"); return; }
+  if (no) { json(res, 402, { code: no, plan: w.plan }); return; }
 
   res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   try {
@@ -108,6 +107,23 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/v1/health") { res.writeHead(hasKey ? 200 : 503, { "content-type": "application/json" }).end(JSON.stringify({ ok: hasKey, model: MODEL })); return; }
   if (url.pathname === "/v1/sample" && req.method === "POST") return sample(req, res);
+  if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS });
+  if (url.pathname === "/v1/me") { const w = await who(req); return json(res, 200, { plan: w.plan, email: w.user && w.user.email, ...usage(w.id, w.plan) }); }
+  if (url.pathname === "/v1/checkout" && req.method === "POST") {
+    if (!paymentsOn) return json(res, 503, { code: "payments_off" });
+    const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
+    try { const b = await readJson(req); const plan = b.plan === "founder" ? "founder" : "plus"; return json(res, 200, { url: await checkout(w.user, plan, b.period === "year" ? "year" : "month", originOf(req)) }); }
+    catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
+  }
+  if (url.pathname === "/v1/portal" && req.method === "POST") {
+    const w = await who(req); if (!w.user || !paymentsOn) return json(res, 400, { code: "no" });
+    try { return json(res, 200, { url: await portal(w.user, originOf(req)) }); } catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
+  }
+  if (url.pathname === "/v1/stripe-webhook" && req.method === "POST") {
+    if (!paymentsOn) return json(res, 404, {});
+    try { const code = await webhook(await readRaw(req), req.headers["stripe-signature"]); return json(res, code, { ok: code === 200 }); }
+    catch (e) { console.error(e.message); return json(res, 500, {}); }
+  }
   if (req.method === "GET") return serveStatic(req, res);
   res.writeHead(405).end();
-}).listen(PORT, () => console.log(`Ilm running on http://localhost:${PORT}  (AI ${hasKey ? "on, " + MODEL : "OFF: set ANTHROPIC_API_KEY"})`));
+}).listen(PORT, () => console.log(`Ilm running on http://localhost:${PORT}  (AI ${hasKey ? "on, " + MODEL : "OFF: set ANTHROPIC_API_KEY"}; accounts ${authOn ? "on" : "off"}; payments ${paymentsOn ? "on" : "off"})`));

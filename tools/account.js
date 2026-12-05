@@ -1,0 +1,132 @@
+/* Ilm accounts + plans (standalone app only). Works without any setup:
+   with no Supabase configured, everyone is a guest; with no Stripe, Upgrade says "coming soon". */
+(function(){
+  if (window.__ilmInClaude) return;
+  var API = (window.ILM_API || '').replace(/\/$/, '');
+  var sb = null, cfg = null, me = { plan: 'guest', used: 0, limit: 0 }, period = 'month';
+  var T = {
+    en: { signin:'Sign in', account:'Account', plans:'Plans', choose:'Choose your plan', mo:'/month', yr:'/year', monthly:'Monthly', yearly:'Yearly · save 33%',
+      free:'Free', plus:'Plus', founder:'Founder', current:'Your plan', upgrade:'Upgrade', soon:'Payments open soon. We will tell you first.', manage:'Manage subscription',
+      left:function(u,l){ return Math.max(0, l-u) + ' of ' + l + ' AI uses left today'; },
+      feats:{ free:['3 lessons a day','Explore any topic','1 business plan a day','Knowledge map & streaks'],
+              plus:['40 lessons a day','Unlimited Explore','Learning paths for your role','Listen to every lesson'],
+              founder:['Everything in Plus','Unlimited business plans','Cost dashboards & roadmaps','Skills courses & tests'] },
+      limitT:'You used today’s free lessons', limitS:'Come back tomorrow, or upgrade for more.', bizT:'Business plans are a Founder feature', bizS:'Free plans include 1 business plan a day.',
+      emailT:'Sign in to Ilm', emailS:'We email you a 6-digit code. No password.', email:'you@example.com', send:'Send code', code:'6-digit code', verify:'Sign in', sent:'Code sent. Check your email.', bad:'That did not work. Try again.', out:'Sign out', guest:'Guest', close:'Close',
+      needSign:'Sign in first, then upgrade.' },
+    ar: { signin:'تسجيل الدخول', account:'الحساب', plans:'الباقات', choose:'اختر باقتك', mo:'/شهريًا', yr:'/سنويًا', monthly:'شهري', yearly:'سنوي · وفّر 33%',
+      free:'مجانية', plus:'بلس', founder:'المؤسس', current:'باقتك', upgrade:'ترقية', soon:'الدفع يفتح قريبًا. سنخبرك أولًا.', manage:'إدارة الاشتراك',
+      left:function(u,l){ return 'تبقّى ' + Math.max(0, l-u) + ' من ' + l + ' طلبات اليوم'; },
+      feats:{ free:['3 دروس يوميًا','استكشف أي موضوع','خطة مشروع واحدة يوميًا','خريطة المعرفة والسلاسل'],
+              plus:['40 درسًا يوميًا','استكشاف بلا حدود','مسارات تعلم لدورك','استمع لكل درس'],
+              founder:['كل مزايا بلس','خطط مشاريع بلا حدود','لوحات التكاليف وخرائط الطريق','دورات واختبارات المهارات'] },
+      limitT:'استخدمت دروس اليوم المجانية', limitS:'عد غدًا، أو رقِّ باقتك للمزيد.', bizT:'خطط المشاريع ميزة باقة المؤسس', bizS:'الباقة المجانية تشمل خطة مشروع واحدة يوميًا.',
+      emailT:'سجّل الدخول إلى علم', emailS:'نرسل لك رمزًا من 6 أرقام. بلا كلمة مرور.', email:'you@example.com', send:'أرسل الرمز', code:'الرمز من 6 أرقام', verify:'دخول', sent:'تم الإرسال. تفقد بريدك.', bad:'لم ينجح ذلك. حاول مجددًا.', out:'تسجيل الخروج', guest:'زائر', close:'إغلاق',
+      needSign:'سجّل الدخول أولًا ثم رقِّ باقتك.' }
+  };
+  var PRICES = { plus:{ month:25, year:199 }, founder:{ month:79, year:699 } };
+  function t(k){ var l = document.documentElement.lang === 'ar' ? 'ar' : 'en'; return T[l][k]; }
+  function h(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  var css = document.createElement('style');
+  css.textContent = '.acct{background:#fff;color:#0f5257;border:0;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;gap:6px}'
+   + '.acct .pl{font-size:11px;background:#ff6b4a;color:#fff;border-radius:999px;padding:2px 8px;text-transform:uppercase;letter-spacing:.04em}'
+   + '.isheet{position:fixed;inset:0;background:rgba(10,20,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}'
+   + '.isheet>div{background:var(--bg);color:var(--ink);width:min(980px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px max(4vw,16px) calc(24px + env(safe-area-inset-bottom))}'
+   + '@media(min-width:700px){.isheet{align-items:center}.isheet>div{border-radius:24px}}'
+   + '.isheet h2{margin:0 0 4px}.isheet .x{float:inline-end;background:var(--soft);border:0;border-radius:999px;min-height:40px;padding:0 14px}'
+   + '.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}@media(max-width:700px){.pgrid{grid-template-columns:1fr}}'
+   + '.pcard{border:1.5px solid var(--line);border-radius:20px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:8px}'
+   + '.pcard.hot{border-color:#ff6b4a;box-shadow:0 6px 20px rgba(255,107,74,.18)}.pcard h3{margin:0;font-size:20px}.pcard .pr{font-size:30px;font-weight:700;line-height:1}.pcard .pr small{font-size:14px;font-weight:400;color:var(--muted)}'
+   + '.pcard ul{margin:4px 0 8px;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px}.pcard li::before{content:"✓ ";color:#1d7a4a;font-weight:700}'
+   + '.pcard button{margin-top:auto;border:0;border-radius:999px;min-height:46px;font-weight:600;background:#0f5257;color:#fff}.pcard button[disabled]{background:var(--soft);color:var(--muted)}'
+   + '.pseg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px;margin-top:10px}.pseg button{border:0;background:transparent;border-radius:999px;padding:8px 14px;min-height:40px}.pseg button[aria-pressed=true]{background:var(--card);font-weight:600}'
+   + '.meter{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0 2px}.meter i{display:block;height:100%;background:#ff6b4a}'
+   + '.ifield{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ifield input{flex:1 1 220px;min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;background:var(--card);color:var(--ink)}.ifield button{min-height:48px;border:0;border-radius:999px;padding:0 20px;background:#ff6b4a;color:#fff;font-weight:600}'
+   + '.inote{font-size:14px;color:var(--muted);margin-top:10px}';
+  document.head.appendChild(css);
+
+  function sheet(html){ close(); var d = document.createElement('div'); d.className = 'isheet'; d.id = 'isheet'; d.innerHTML = '<div role="dialog" aria-modal="true">' + html + '</div>';
+    d.addEventListener('click', function(e){ if (e.target === d || e.target.closest('.x')) close(); }); document.body.appendChild(d); return d; }
+  function close(){ var o = document.getElementById('isheet'); if (o) o.remove(); }
+
+  function planName(p){ return p === 'guest' ? t('guest') : t(p) || p; }
+  function renderBtn(){
+    var b = document.getElementById('acctBtn');
+    if (!b) { var st = document.querySelector('.stats'); if (!st) return; b = document.createElement('button'); b.className = 'acct'; b.id = 'acctBtn'; st.appendChild(b); b.onclick = openPlans; }
+    var signed = me.plan !== 'guest';
+    b.innerHTML = signed ? (h(t('account')) + (me.plan !== 'free' ? ' <span class="pl">' + h(planName(me.plan)) + '</span>' : '')) : h(t('signin'));
+  }
+
+  async function token(){ if (!sb) return null; var s = (await sb.auth.getSession()).data.session; return s ? s.access_token : null; }
+  window.__ilmAuthHeader = async function(){ var tk = await token(); return tk ? { authorization: 'Bearer ' + tk } : {}; };
+
+  async function refresh(){
+    try { var r = await fetch(API + '/v1/me', { headers: Object.assign({ 'x-ilm-device': localStorage.getItem('ilm-device') || '' }, await window.__ilmAuthHeader()) });
+      if (r.ok) me = await r.json(); } catch (e) {}
+    renderBtn();
+  }
+
+  function openPlans(reason){
+    var signed = me.plan !== 'guest';
+    var head = '<button class="x">' + h(t('close')) + '</button>';
+    if (reason === 'limit') head += '<h2>' + h(t('limitT')) + '</h2><p class="muted">' + h(t('limitS')) + '</p>';
+    else if (reason === 'founder') head += '<h2>' + h(t('bizT')) + '</h2><p class="muted">' + h(t('bizS')) + '</p>';
+    else head += '<h2>' + h(t('choose')) + '</h2>';
+    if (me.limit) head += '<div class="meter"><i style="width:' + Math.min(100, me.used / me.limit * 100) + '%"></i></div><div class="inote" style="margin:0">' + h(t('left')(me.used, me.limit)) + '</div>';
+    head += '<div class="pseg"><button data-per="month" aria-pressed="' + (period === 'month') + '">' + h(t('monthly')) + '</button><button data-per="year" aria-pressed="' + (period === 'year') + '">' + h(t('yearly')) + '</button></div>';
+    var cards = ['free', 'plus', 'founder'].map(function(p){
+      var cur = me.plan === p || (p === 'free' && me.plan === 'guest');
+      var price = p === 'free' ? 'AED 0' : 'AED ' + PRICES[p][period] + '<small>' + h(t(period === 'month' ? 'mo' : 'yr')) + '</small>';
+      var btn = cur ? '<button disabled>' + h(t('current')) + '</button>' : (p === 'free' ? '' : '<button data-up="' + p + '">' + h(t('upgrade')) + '</button>');
+      return '<div class="pcard' + (p === 'plus' ? ' hot' : '') + '"><h3>' + h(t(p)) + '</h3><div class="pr">' + price + '</div><ul>' + t('feats')[p].map(function(f){ return '<li>' + h(f) + '</li>'; }).join('') + '</ul>' + btn + '</div>';
+    }).join('');
+    var foot = '<p class="inote" id="pnote"></p>';
+    if (cfg && cfg.auth) foot += signed ? '<p class="inote">' + h(me.email || '') + ' · <a href="#" id="signOut">' + h(t('out')) + '</a>' + (me.plan === 'plus' || me.plan === 'founder' ? ' · <a href="#" id="manage">' + h(t('manage')) + '</a>' : '') + '</p>' : '<div class="ifield"><button id="goSign" style="background:#0f5257">' + h(t('signin')) + '</button></div>';
+    var d = sheet(head + '<div class="pgrid">' + cards + '</div>' + foot);
+    d.querySelectorAll('[data-per]').forEach(function(b){ b.onclick = function(){ period = b.dataset.per; openPlans(reason); }; });
+    d.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ upgrade(b.dataset.up); }; });
+    var gs = d.querySelector('#goSign'); if (gs) gs.onclick = openSignIn;
+    var so = d.querySelector('#signOut'); if (so) so.onclick = async function(e){ e.preventDefault(); await sb.auth.signOut(); close(); refresh(); };
+    var mg = d.querySelector('#manage'); if (mg) mg.onclick = async function(e){ e.preventDefault(); var r = await fetch(API + '/v1/portal', { method: 'POST', headers: await window.__ilmAuthHeader() }); var j = await r.json().catch(function(){ return {}; }); if (j.url) location.href = j.url; };
+  }
+
+  async function upgrade(plan){
+    var note = document.getElementById('pnote');
+    if (!cfg || !cfg.payments) { note.textContent = t('soon'); return; }
+    if (me.plan === 'guest') { if (cfg.auth) { openSignIn(); return; } note.textContent = t('needSign'); return; }
+    var r = await fetch(API + '/v1/checkout', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, await window.__ilmAuthHeader()), body: JSON.stringify({ plan: plan, period: period }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if (j.url) location.href = j.url; else note.textContent = t('bad');
+  }
+
+  function openSignIn(){
+    var d = sheet('<button class="x">' + h(t('close')) + '</button><h2>' + h(t('emailT')) + '</h2><p class="muted">' + h(t('emailS')) + '</p>'
+      + '<form class="ifield" id="f1"><input type="email" id="em" required autocomplete="email" placeholder="' + h(t('email')) + '"><button>' + h(t('send')) + '</button></form>'
+      + '<form class="ifield" id="f2" hidden><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="' + h(t('code')) + '"><button>' + h(t('verify')) + '</button></form><p class="inote" id="snote"></p>');
+    var em = d.querySelector('#em'), note = d.querySelector('#snote');
+    d.querySelector('#f1').onsubmit = async function(e){ e.preventDefault();
+      var r = await sb.auth.signInWithOtp({ email: em.value.trim(), options: { emailRedirectTo: location.origin } });
+      if (r.error) { note.textContent = t('bad'); return; } note.textContent = t('sent'); d.querySelector('#f2').hidden = false; d.querySelector('#cd').focus(); };
+    d.querySelector('#f2').onsubmit = async function(e){ e.preventDefault();
+      var r = await sb.auth.verifyOtp({ email: em.value.trim(), token: d.querySelector('#cd').value.trim(), type: 'email' });
+      if (r.error) { note.textContent = t('bad'); return; } close(); await refresh(); openPlans(); };
+    em.focus();
+  }
+
+  window.__ilmPaywall = function(code){ refresh().then(function(){ openPlans(code); }); };
+
+  async function init(){
+    try { cfg = await (await fetch(API + '/v1/config')).json(); } catch (e) { cfg = null; }
+    if (cfg && cfg.auth && window.supabase) {
+      sb = window.supabase.createClient(cfg.auth.url, cfg.auth.anonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+      sb.auth.onAuthStateChange(function(){ refresh(); });
+    }
+    await refresh();
+    var p = new URLSearchParams(location.search);
+    if (p.get('upgraded')) { history.replaceState(null, '', location.pathname); openPlans(); }
+    new MutationObserver(function(){ if (!document.getElementById('acctBtn')) renderBtn(); }).observe(document.body, { childList: true, subtree: true });
+    document.getElementById('langBtn') && document.getElementById('langBtn').addEventListener('click', function(){ setTimeout(renderBtn, 0); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

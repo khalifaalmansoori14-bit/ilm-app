@@ -2,7 +2,7 @@
    Inside Claude, window.claude already exists and nothing here runs.
    Everywhere else, lessons come from the Ilm server (/v1/sample), which holds the AI key. */
 (function(){
-  if (window.claude && window.claude.use) return;
+  if (window.claude && window.claude.use) { window.__ilmInClaude = true; return; }
   var API = (window.ILM_API || '').replace(/\/$/, '');
   var dev = localStorage.getItem('ilm-device');
   if (!dev) { dev = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('ilm-device', dev); }
@@ -12,8 +12,10 @@
     opts = opts || {};
     var res;
     try {
-      res = await fetch(API + '/v1/sample', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ilm-device': dev }, body: JSON.stringify({ prompt: String(prompt), tier: opts.modelTier || 'default' }) });
+      var auth = window.__ilmAuthHeader ? await window.__ilmAuthHeader() : {};
+      res = await fetch(API + '/v1/sample', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json', 'x-ilm-device': dev }, auth), body: JSON.stringify({ prompt: String(prompt), tier: opts.modelTier || 'default' }) });
     } catch (e) { throw err('offline'); }
+    if (res.status === 402) { var j = await res.json().catch(function(){ return {}; }); if (window.__ilmPaywall) window.__ilmPaywall(j.code || 'limit'); throw err('limit'); }
     if (res.status === 429) throw err('rate_limited');
     if (!res.ok || !res.body) throw err('failed', 'HTTP ' + res.status);
     var reader = res.body.getReader(), dec = new TextDecoder(), text = '';
