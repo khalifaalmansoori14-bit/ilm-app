@@ -22,7 +22,7 @@
       ["expo-notifications", { "color": "#0f5257" }]
     ],
     "extra": {
-      "ilmUrl": "https://YOUR-ILM-SERVER.onrender.com"
+      "ilmUrl": "https://ilm-1gi0.onrender.com"
     }
   }
 }
