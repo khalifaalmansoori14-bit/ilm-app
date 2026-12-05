@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { createHash } from "node:crypto";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
@@ -14,6 +15,12 @@ const EFFORT = process.env.ILM_EFFORT || "low"; // lessons are short; low keeps 
 const PER_DEVICE_DAILY = Number(process.env.ILM_DEVICE_DAILY || 30); // AI calls per phone per day (a lesson is about 2)
 const GLOBAL_DAILY = Number(process.env.ILM_GLOBAL_DAILY || 3000); // hard cap for the whole app per day, protects your bill
 const MAX_PROMPT = 24000;
+
+// Saved answers: the same request (e.g. the same topic or first lesson) is answered from memory for free.
+const CACHE_MAX = Number(process.env.ILM_CACHE_MAX || 1000);
+const cache = new Map();
+const keyOf = prompt => createHash("sha256").update(MODEL + "\n" + prompt).digest("hex");
+function remember(k, text) { cache.set(k, text); if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value); }
 
 const hasKey = Boolean(process.env.ANTHROPIC_API_KEY);
 const client = hasKey ? new Anthropic() : null;
@@ -60,6 +67,12 @@ async function sample(req, res) {
   try { body = await readJson(req); } catch { res.writeHead(400).end("bad request"); return; }
   const prompt = typeof body.prompt === "string" ? body.prompt : "";
   if (!prompt || prompt.length > MAX_PROMPT) { res.writeHead(400).end("bad prompt"); return; }
+  const k = keyOf(prompt);
+  if (cache.has(k)) {
+    const text = cache.get(k); cache.delete(k); cache.set(k, text); // keep recently used
+    res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ilm-cache": "hit" }).end(text);
+    return;
+  }
   const device = String(req.headers["x-ilm-device"] || req.socket.remoteAddress || "anon").slice(0, 80);
   if (!allow(device)) { res.writeHead(429, { "content-type": "text/plain" }).end("daily limit"); return; }
 
@@ -74,11 +87,13 @@ async function sample(req, res) {
       fallbacks: "default", // if the model declines, Anthropic retries on a fallback model automatically
       messages: [{ role: "user", content: prompt }],
     });
+    let text = "";
     for await (const event of stream) {
-      if (event.type === "content_block_delta" && event.delta.type === "text_delta") res.write(event.delta.text);
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") { text += event.delta.text; res.write(event.delta.text); }
     }
     const final = await stream.finalMessage();
     if (final.stop_reason === "refusal") res.write("\u0000ERR refusal");
+    else if (final.stop_reason === "end_turn" && text) remember(k, text);
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) console.error("Anthropic rate limit");
     else if (e instanceof Anthropic.APIError) console.error("Anthropic error", e.status, e.message);
