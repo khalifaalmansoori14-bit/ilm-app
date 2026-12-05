@@ -231,6 +231,14 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .realpic img{display:block;width:100%;max-height:340px;object-fit:cover}
 .realpic figcaption{font-size:12px;padding:6px 12px;color:#566664}.realpic figcaption a{color:inherit}
 .who .dot.has{padding:0;overflow:hidden}.who .dot.has img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+.seg.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:none;padding:0;margin:10px 0 18px;width:100%}
+.seg.modes button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;min-height:120px;box-shadow:none}
+.seg.modes button .mi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--teal);font-size:22px;margin-bottom:4px}
+.seg.modes button b{font-size:16px;line-height:1.2}.seg.modes button small{font-size:12.5px;line-height:1.35;color:var(--muted);font-weight:400}
+.seg.modes button[aria-pressed=true]{border-color:var(--coral);background:var(--card);box-shadow:0 4px 14px rgba(255,107,74,.18)}
+.seg.modes button[aria-pressed=true] .mi{background:var(--coral);color:#fff}
+@media(max-width:520px){.seg.modes{grid-template-columns:1fr;gap:8px}.seg.modes button{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center;min-height:0;padding:12px 14px}.seg.modes button .mi{grid-row:span 2;margin:0}}
 </style>
 </head>
 <body>
@@ -276,7 +284,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
     <div id="exHome" class="col">
       <h2 id="exTitle">Learn anything, the whole picture</h2>
       <p class="muted" id="exSub"></p>
-      <div class="seg" role="group"><button type="button" id="modeLearn" aria-pressed="true">Learn a topic</button><button type="button" id="modeBiz" aria-pressed="false">Start a business</button><button type="button" id="modeGoal" aria-pressed="false">My role or goal</button></div>
+      <div class="seg modes" role="group"><button type="button" id="modeLearn" aria-pressed="true">Learn a topic</button><button type="button" id="modeBiz" aria-pressed="false">Start a business</button><button type="button" id="modeGoal" aria-pressed="false">My role or goal</button></div>
       <form class="search" id="exForm"><input id="exQ" autocomplete="off"><input id="exLoc" autocomplete="off" hidden><button class="go" id="exBtn" type="submit">Explore</button></form>
       <div class="chips" id="exEx"></div>
       <div id="exLoad" class="load" hidden><h3 id="exLoadMsg"></h3><div class="bar"><i id="exBar"></i></div></div>
@@ -606,7 +614,7 @@ function persistTopic(t){topics[t.id]=t;S.topics=S.topics||[];const i=S.topics.f
  try{localStorage.setItem('ilm-topics',JSON.stringify(topics))}catch(e){}
  if(db){const body=JSON.parse(JSON.stringify(t));saving=saving.then(()=>topicRef(t.id).set(body)).catch(()=>{})}persist()}
 async function getTopic(id){if(topics[id])return topics[id];if(db){try{const s=await topicRef(id).get();if(s.exists){topics[id]=JSON.parse(JSON.stringify(s.data()));return topics[id]}}catch(e){}}return null}
-function renderExplore(){const bz=exMode==='biz',gl=exMode==='goal';$('modeLearn').setAttribute('aria-pressed',exMode==='learn');$('modeBiz').setAttribute('aria-pressed',bz);$('modeGoal').setAttribute('aria-pressed',gl);$('modeLearn').textContent=L('learnLabel');$('modeBiz').textContent=L('bizLabel');$('modeGoal').textContent=L('goalLabel');$('exTitle').textContent=gl?L('goalT'):bz?L('bizT'):L('exT');$('exSub').textContent=gl?L('goalS'):bz?L('bizS'):L('exS');$('exBtn').textContent=gl?L('goalBtn'):bz?L('bizBtn'):L('exBtn');$('exLoc').hidden=!bz;$('exLoc').placeholder=L('locPh');if(bz&&!$('exLoc').value)$('exLoc').value=S.lang==='ar'?'دبي، الإمارات':'Dubai, UAE';
+function renderExplore(){const bz=exMode==='biz',gl=exMode==='goal';$('modeLearn').setAttribute('aria-pressed',exMode==='learn');$('modeBiz').setAttribute('aria-pressed',bz);$('modeGoal').setAttribute('aria-pressed',gl);const mb=(id,i,l,d)=>{$(id).innerHTML=`<span class="mi">${ic(i)}</span><b>${esc(L(l))}</b><small>${esc(S.lang==='ar'?d[1]:d[0])}</small>`};mb('modeLearn','book','learnLabel',['See the whole picture of any topic','افهم الصورة الكاملة لأي موضوع']);mb('modeBiz','building','bizLabel',['Costs, roadmap and skills to open it','التكاليف وخريطة الطريق والمهارات']);mb('modeGoal','target','goalLabel',['A learning path for your job or goal','مسار تعلّم لوظيفتك أو هدفك']);$('exTitle').textContent=gl?L('goalT'):bz?L('bizT'):L('exT');$('exSub').textContent=gl?L('goalS'):bz?L('bizS'):L('exS');$('exBtn').textContent=gl?L('goalBtn'):bz?L('bizBtn'):L('exBtn');$('exLoc').hidden=!bz;$('exLoc').placeholder=L('locPh');if(bz&&!$('exLoc').value)$('exLoc').value=S.lang==='ar'?'دبي، الإمارات':'Dubai, UAE';
  const ps=arr(S.plans);$('exPlansT').hidden=!ps.length;$('exPlansT').textContent=L('plansAll');$('exPlans').innerHTML=ps.map(p=>`<li><button data-pid="${esc(p.id)}" style="--fc:${p.type==='goal'?'#6b4e9b':'#0f6b5a'}"><span class="dot">${ic(p.type==='goal'?'target':'building')}</span><span style="flex:1"><b>${esc(p.title)}</b><br><span class="small muted">${esc(p.loc||'')} · ${esc(p.done||0)} / ${esc(p.total||0)}</span></span></button></li>`).join('');
  $('exQ').placeholder=gl?L('goalPh'):bz?L('bizPh'):L('exPh');$('exEx').innerHTML=(gl?L('goalEx'):bz?L('bizEx'):L('exEx')).map(x=>`<button class="chip" type="button">${esc(x)}</button>`).join('');
  const ts=arr(S.topics);$('exRecentT').hidden=!ts.length;
