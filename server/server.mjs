@@ -78,13 +78,14 @@ async function sample(req, res) {
 
   res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   try {
+    // Server-side fallbacks exist for Opus / Sonnet / Fable, not for Haiku.
+    const fb = /haiku/.test(MODEL) ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
     const stream = client.beta.messages.stream({
       model: MODEL,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: EFFORT },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // if the model declines, Anthropic retries on a fallback model automatically
+      ...fb,
       messages: [{ role: "user", content: prompt }],
     });
     let text = "";

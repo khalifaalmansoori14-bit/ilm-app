@@ -11,7 +11,7 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: ILM_MODEL
-        value: claude-opus-5-5
+        value: claude-haiku-5-5
       - key: ILM_DEVICE_DAILY
         value: "30"
       - key: ILM_GLOBAL_DAILY
