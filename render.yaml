@@ -1,0 +1,18 @@
+# One-click hosting on Render.com (free plan to start). Add ANTHROPIC_API_KEY in the Render dashboard.
+services:
+  - type: web
+    name: ilm
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ILM_MODEL
+        value: claude-opus-5-5
+      - key: ILM_DEVICE_DAILY
+        value: "30"
+      - key: ILM_GLOBAL_DAILY
+        value: "3000"

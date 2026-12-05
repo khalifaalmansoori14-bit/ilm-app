@@ -1,0 +1,10 @@
+{
+  "name": "ilm-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ilm website + the small server that talks to Claude so the AI key never ships inside the app.",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@anthropic-ai/sdk": "latest" }
+}

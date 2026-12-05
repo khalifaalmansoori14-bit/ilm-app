@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Ilm",
+    "slug": "ilm",
+    "scheme": "ilm",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0f5257" },
+    "ios": {
+      "bundleIdentifier": "ae.ilm.app",
+      "supportsTablet": true,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "ae.ilm.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0f5257" },
+      "permissions": ["POST_NOTIFICATIONS"]
+    },
+    "plugins": [
+      ["expo-notifications", { "color": "#0f5257" }]
+    ],
+    "extra": {
+      "ilmUrl": "https://YOUR-ILM-SERVER.onrender.com"
+    }
+  }
+}

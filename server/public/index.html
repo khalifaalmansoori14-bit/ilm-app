@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5257">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Ilm daily tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, serious tutor; warm, visual, never childish.
+   IDEA: a scholar's atlas, where each field is a coloured region you fill in as you learn.
+   PICTURE: every lesson is a deck of picture cards (timeline, flow, loop, comparison, bars, big number); the wheel fills with each field's colour.
+   COLOUR and TYPE: deep teal frame, white paper, coral accent, one colour per field; Readex Pro for Latin and Arabic.
+   LAYOUT: teal band with name and streak, tabs, a field grid, then a swipeable card deck; map gets the full width. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0d1516);--ink:light-dark(#13201f,#e8efee);--muted:light-dark(#566664,#9aaba9);--card:light-dark(#fff,#142022);--line:light-dark(#e1e5e2,#253331);--soft:light-dark(#e3eeec,#18302f);--teal:#0f5257;--coral:#ff6b4a;--good:light-dark(#1d7a4a,#4cc488);--bad:light-dark(#b4372a,#ff8a76);--fc:#0f5257}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{background:var(--teal);color:#fff;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
+.tw{max-width:1100px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.brand h1{margin:0;font-size:clamp(36px,6vw,52px);line-height:1.05;font-weight:700}
+.brand p{margin:6px 0 0;opacity:.85;max-width:34ch}
+.stats{display:flex;gap:22px;align-items:flex-end}
+.stat b{display:block;font-size:32px;line-height:1;font-weight:600}.stat span{font-size:13px;opacity:.8}
+.lang{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px}
+.tabs{display:flex;gap:4px;margin-top:24px;overflow-x:auto}
+.tabs button{background:transparent;color:#fff;border:0;padding:12px 18px;min-height:44px;border-radius:12px 12px 0 0;opacity:.8;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:clamp(22px,3vw,40px) max(5vw,16px) 60px}
+.col{max-width:760px}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:6px 0 12px;text-wrap:balance;font-weight:600}
+h3{font-size:20px;margin:22px 0 6px;font-weight:600}
+.muted{color:var(--muted)}.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0 22px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;min-height:104px;position:relative}
+.tile svg.i{font-size:30px;color:var(--fc)}
+.tile[aria-pressed=true]{background:var(--fc);border-color:var(--fc);color:#fff}.tile[aria-pressed=true] svg.i{color:#fff}
+.tile i{position:absolute;inset-inline-end:10px;top:10px;font-style:normal;font-size:11px;background:var(--coral);color:#1b0f0b;border-radius:99px;padding:1px 8px}
+.tile .lv{display:flex;gap:3px}.tile .lv span{width:14px;height:5px;border-radius:3px;background:currentColor;opacity:.2}.tile .lv span.on{opacity:1}
+.go{background:var(--coral);color:#1b0f0b;border:0;border-radius:14px;padding:14px 26px;font-weight:600;min-height:52px;font-size:17px}
+.go:disabled{opacity:.5;cursor:default}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px}
+.ghost:disabled{opacity:.4;cursor:default}
+.tag{display:inline-flex;gap:6px;align-items:center;background:var(--soft);color:var(--fc);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:500}
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);min-height:500px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0}.card p{margin:0}
+.card .txt{font-size:18px;max-width:60ch}
+.cover{background:var(--fc);color:#fff;border-color:var(--fc);position:relative;overflow:hidden}
+.cover>*{position:relative}
+.cover .tag{background:rgba(255,255,255,.18);color:#fff}
+.cover .hook{font-size:19px;opacity:.9;max-width:46ch}
+.cover .art{position:absolute;inset-inline-end:-40px;top:40px;width:min(330px,70%);aspect-ratio:1;opacity:.95}
+.cover .art svg{width:100%;height:100%}
+.cover .meta{font-size:14px;opacity:.8}
+.vis{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.say{background:var(--soft);border:0;color:var(--fc);border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.cover .say,.keyc .say{background:rgba(255,255,255,.18);color:#fff}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;inset-inline-start:21px;top:10px;bottom:10px;width:3px;background:var(--fc);opacity:.25;border-radius:2px}
+.tl li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;padding:7px 0;position:relative}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--fc);color:#fff;display:grid;place-items:center;font-size:22px}
+.tl b{display:block;color:var(--fc);font-size:20px;line-height:1.2}
+.flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;justify-content:center}
+.node{flex:1 1 110px;max-width:170px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;font-weight:500;line-height:1.3}
+.node .dot{width:72px;height:72px;font-size:34px}
+.arr{align-self:center;color:var(--fc);font-size:26px;display:grid;margin-top:-30px}
+[dir=rtl] .arr svg{transform:scaleX(-1)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.side{border-radius:18px;padding:18px;background:var(--soft)}
+.side.b{background:var(--fc);color:#fff}
+.side h4{margin:0 0 8px;font-size:18px;display:flex;gap:8px;align-items:center}.side h4 svg.i{font-size:28px}
+.side ul{margin:0;padding-inline-start:18px}.side li{margin:4px 0}
+.bars .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 0}
+.bars .tr{height:28px;background:var(--soft);border-radius:8px;overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--fc);border-radius:8px}
+.bars .v{font-weight:600;white-space:nowrap}
+.big{font-size:clamp(56px,12vw,104px);line-height:1;font-weight:700;color:var(--fc)}
+.picto{display:flex;flex-wrap:wrap;gap:6px;font-size:36px;color:var(--fc);margin-top:14px}.picto .off{opacity:.18}
+.cyc{width:100%;max-width:420px;margin:0 auto;display:block}
+.cyc text{fill:var(--ink);font-size:13px;font-weight:500;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.cyc,#wheel{direction:ltr}
+.keyc{background:var(--teal);color:#fff;border-color:var(--teal)}
+.keyc .bigq{font-size:clamp(24px,3.6vw,34px);line-height:1.25;font-weight:600;text-wrap:balance}
+.conn{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
+.conn div{background:rgba(255,255,255,.14);border-radius:14px;padding:12px;font-size:14px;line-height:1.35}
+.conn div b{display:block;font-size:12px;opacity:.75;font-weight:500}
+.conn svg{width:50px;height:24px}[dir=rtl] .conn svg{transform:scaleX(-1)}
+.opt{display:block;width:100%;text-align:start;background:transparent;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:6px 0;min-height:50px;font-size:17px}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.why{color:var(--muted)}
+.qn{font-size:14px;color:var(--fc);font-weight:600}
+.donut{width:150px;height:150px}
+textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:80px}
+.answer{white-space:pre-wrap}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.nav button{min-width:110px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots span.on{background:var(--fc);width:22px;border-radius:5px}
+.load{padding:40px 0}.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;max-width:360px;margin-top:12px}.bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .3s}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}
+.fig{position:relative;min-height:420px;aspect-ratio:1/1;max-height:620px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig path{cursor:pointer}.fig text{fill:var(--ink);font-size:13px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px}
+.panel ul{padding-inline-start:20px;margin:8px 0}
+.lib{list-style:none;padding:0;margin:0}
+.lib button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;align-items:center;min-height:64px}
+.lib .dot{width:48px;height:48px;font-size:24px}
+.lib .d{display:block;font-size:13px;color:var(--muted)}.lib .s{font-weight:600;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:30px}
+.err{color:var(--bad)}
+.pic{background:#eef3f2;border-radius:18px;padding:10px;display:grid;place-items:center;min-height:220px;color:#13201f}
+.pic svg.drawing{width:100%;max-height:340px;height:auto;overflow:visible}.pic svg.drawing text{font-family:"Readex Pro",sans-serif}
+.pic .wait{color:#566664;font-size:15px;animation:pulse 1.4s ease-in-out infinite}.pic>svg.i{font-size:120px;color:var(--fc);opacity:.8}
+@keyframes pulse{50%{opacity:.4}}
+.facts{display:flex;flex-wrap:wrap;gap:8px}.facts span{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.3}.facts b{display:block;color:var(--fc);font-size:17px}
+.links{display:flex;flex-wrap:wrap;gap:10px}.links a{display:inline-flex;gap:6px;align-items:center;color:var(--fc);font-weight:500;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:44px}
+.les{background:#ffe1d8;color:#2a120b;border-color:#ff6b4a}
+.les .tag{background:#ff6b4a;color:#1b0f0b}
+.les .blk{background:rgba(255,255,255,.65);border-radius:16px;padding:14px 16px}
+.les .blk b{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:4px}
+.les ol{list-style:none;margin:0;padding:0}.les ol li{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:17px}.les ol svg.i{color:#1d7a4a;font-size:22px;margin-top:2px}
+.les .you{background:#2a120b;color:#fff;border-radius:16px;padding:14px 16px;font-size:18px;font-weight:600}
+.les .you small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.les .say{background:rgba(255,255,255,.6);color:#2a120b}
+@media(prefers-reduced-motion:reduce){.pic .wait{animation:none}}
+.ctr{background:#33244f;color:#fff;border-color:#33244f}
+.ctr .tag{background:rgba(255,255,255,.16);color:#fff}.ctr .say{background:rgba(255,255,255,.16);color:#fff}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.vs>div{background:rgba(255,255,255,.1);border-radius:16px;padding:14px;line-height:1.4}
+.vs>div b{display:block;font-size:18px;margin-bottom:4px}.vs>div small{display:block;font-size:12px;opacity:.7}
+.vs>span{align-self:center;font-weight:700;font-size:15px;background:#ff6b4a;color:#1b0f0b;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.ctr .why2{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+.ctr ol{margin:0;padding:0;list-style:none}.ctr ol li{display:flex;gap:10px;margin:8px 0}.ctr ol svg.i{color:#ffb4a2;font-size:20px;margin-top:3px}
+@media(max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.vs>span{justify-self:center}}
+.who{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.who li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px}
+.who .dot{width:52px;height:52px;font-size:26px}.who b{display:block;font-size:18px;line-height:1.25}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.search input{flex:1 1 240px;font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+.search input:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
+.promo{display:flex;gap:14px;align-items:center;width:100%;text-align:start;background:var(--soft);border:0;border-radius:18px;padding:16px 18px;margin:0 0 22px}
+.promo svg.i{font-size:34px;color:var(--teal)}.promo b{display:block;font-size:18px}
+.thero{background:var(--fc);color:#fff;border-radius:22px;padding:clamp(20px,4vw,34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.thero h2{margin:8px 0}.thero .tag{background:rgba(255,255,255,.18);color:#fff}
+.thero .ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.radial{width:100%;max-width:460px;justify-self:center;display:block}
+.radial text{fill:#fff;font-size:21px;font-weight:600}.radial g[data-b]{cursor:pointer}
+.branches{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:18px}
+.br{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:20px}
+.br h3{margin:0;display:flex;gap:10px;align-items:center}.br h3 .dot{width:44px;height:44px;font-size:22px;flex:none}
+.br .ins{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px}.br .ins b{color:var(--fc);font-size:13px;display:block}
+.nd{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:transparent;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:52px}
+.nd span{flex:1}.nd small{display:block;color:var(--muted);font-size:13px;line-height:1.35}.nd svg.i{color:var(--fc);font-size:20px}
+.nd.done{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 10%,transparent)}
+.res{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.res a{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);text-decoration:none;min-height:60px}
+.res a svg.i{font-size:26px;color:var(--fc)}.res small{display:block;color:var(--muted);font-size:13px}
+.tlist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tlist button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;min-height:60px}
+.tlist .dot{width:40px;height:40px;font-size:20px}
+@media(max-width:760px){.thero{grid-template-columns:minmax(0,1fr)}}
+.plink{display:inline-flex;gap:6px;align-items:center;color:var(--fc);font-size:14px;font-weight:500;text-decoration:none;min-height:32px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin:6px 0 4px}
+.seg button{border:0;background:transparent;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#exLoc{flex:1 1 160px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.kpi{background:rgba(255,255,255,.14);border-radius:16px;padding:14px 16px}.kpi small{display:block;opacity:.8;font-size:13px}.kpi b{display:block;font-size:clamp(20px,2.6vw,26px);line-height:1.2;overflow-wrap:anywhere}
+.est{font-size:13px;opacity:.85}
+.cost{margin-top:20px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.cost .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:12px;align-items:center;margin:9px 0;font-size:15px}
+.cost .tr{position:relative;height:22px;background:var(--soft);border-radius:6px}.cost .tr i{position:absolute;top:0;bottom:0;background:var(--fc);border-radius:6px}.cost .tr u{position:absolute;top:0;bottom:0;background:var(--fc);opacity:.35;border-radius:0 6px 6px 0}
+.cost .v{white-space:nowrap;font-weight:600;font-size:14px;text-align:end}
+.road{list-style:none;margin:20px 0 0;padding:0;position:relative}
+.road:before{content:"";position:absolute;inset-inline-start:25px;top:20px;bottom:20px;width:3px;background:var(--fc);opacity:.25}
+.stg{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;margin:0 0 14px}
+.stg .dot{width:52px;height:52px;font-size:24px;position:relative}.stg .dot.ok{background:var(--good)}
+.stg .num{position:absolute;inset-inline-end:-4px;bottom:-4px;background:var(--coral);color:#1b0f0b;font-size:12px;font-weight:700;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center}
+.sbox{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+.shead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;width:100%;text-align:start;background:transparent;border:0;padding:0;min-height:44px}
+.shead b{font-size:19px}.shead span{font-size:14px;color:var(--muted)}
+.sbar{height:6px;background:var(--soft);border-radius:4px;margin-top:8px;overflow:hidden}.sbar i{display:block;height:100%;background:var(--good)}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:12px 0}
+.tick{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:transparent;display:grid;place-items:center;font-size:18px;color:#fff;min-height:30px;padding:0}
+.tick[aria-pressed=true]{background:var(--good);border-color:var(--good)}
+.step b{display:block}.step .wh{font-size:14px;color:var(--muted)}.step .cs{font-size:14px;font-weight:600;color:var(--fc)}
+.risk{background:color-mix(in srgb,var(--bad) 10%,transparent);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+.tipb{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.sq{margin-top:12px}.sq p{margin:8px 0 4px;font-weight:500}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.skills button{display:flex;gap:12px;align-items:center;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;min-height:60px}
+.skills button.done{border-color:var(--good)}.skills small{display:block;color:var(--muted);font-size:13px}
+.moves{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px}.moves ol{margin:6px 0 0;padding-inline-start:22px}
+@media(max-width:600px){.cost .row{grid-template-columns:minmax(0,1fr) auto}.cost .tr{grid-column:1/-1;grid-row:2}}
+.lpath{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px;counter-reset:lp}
+.lp{position:relative;display:flex;flex-direction:column;gap:6px;text-align:start;background:var(--card);border:1.5px solid var(--line);border-top:5px solid var(--fc);border-radius:16px;padding:14px;min-height:130px}
+.lp .fh{display:flex;gap:8px;align-items:center;color:var(--fc);font-size:13px;font-weight:600}.lp .fh svg.i{font-size:20px}
+.lp b{font-size:16px;line-height:1.3}.lp small{color:var(--muted);font-size:13px;line-height:1.35}
+.lp .n{position:absolute;inset-inline-end:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:700}
+.lp.done{background:color-mix(in srgb,var(--fc) 10%,var(--card))}.lp.done .n{background:var(--good);color:#fff}
+.mix{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px}.mix i{display:block;height:100%}
+.mixl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.mixl span{display:inline-flex;gap:6px;align-items:center}.mixl b{width:10px;height:10px;border-radius:3px;display:inline-block}
+.phase{margin-top:18px}.phase h4{margin:0 0 4px;font-size:17px;display:flex;gap:10px;align-items:center}.phase h4 span{background:var(--coral);color:#1b0f0b;border-radius:99px;font-size:12px;padding:2px 10px}
+.checks{list-style:none;padding:0;margin:8px 0 0}.checks li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}.ppl>div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+[hidden]{display:none!important}
+@media(max-width:760px){.mapwrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
+@media(max-width:600px){.stats{gap:16px}.stat b{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:520px}
+ .flow{flex-direction:column;align-items:center}.node{flex-direction:row;flex:none;max-width:none;width:100%;text-align:start}.node .dot{width:56px;height:56px;font-size:28px}.arr{margin:0;transform:rotate(90deg)}[dir=rtl] .arr svg{transform:none}
+ .cmp{grid-template-columns:minmax(0,1fr)}.bars .row{grid-template-columns:minmax(0,1fr) auto}.bars .tr{grid-column:1/-1;grid-row:2}.cover .art{width:230px;top:50px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* standalone app additions */
+.top{padding-top:max(clamp(22px,3.5vw,40px),calc(env(safe-area-inset-top) + 12px))}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.realpic{margin:0 0 12px;border-radius:18px;overflow:hidden;background:#eef3f2}
+.realpic img{display:block;width:100%;max-height:340px;object-fit:cover}
+.realpic figcaption{font-size:12px;padding:6px 12px;color:#566664}.realpic figcaption a{color:inherit}
+.who .dot.has{padding:0;overflow:hidden}.who .dot.has img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+</style>
+</head>
+<body>
+<header class="top"><div class="tw">
+  <div class="brand">
+    <div><h1 id="appName">Ilm</h1><p id="tagline">One short lesson a day, from a different field.</p></div>
+    <div class="stats">
+      <div class="stat"><b id="stStreak">0</b><span id="lbStreak">day streak</span></div>
+      <div class="stat"><b id="stCount">0</b><span id="lbCount">lessons</span></div>
+      <button class="lang" id="langBtn">العربية</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-today" aria-selected="true" data-v="today">Today</button>
+    <button role="tab" id="tab-explore" aria-selected="false" data-v="explore">Explore</button>
+    <button role="tab" id="tab-map" aria-selected="false" data-v="map">My map</button>
+    <button role="tab" id="tab-lib" aria-selected="false" data-v="lib">Library</button>
+  </nav>
+</div></header>
+<main>
+  <section id="v-today">
+    <div id="pick">
+      <span class="tag" id="dateTag"></span>
+      <h2 id="pickTitle">What will you learn today?</h2>
+      <p class="muted" id="pickSub">I picked the field you have studied least. Tap another if you prefer.</p>
+      <div class="grid" id="chips"></div>
+      <button class="go" id="startBtn" disabled>Connecting…</button>
+      <button class="promo" id="promoBtn" style="margin-top:26px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span><b id="promoT"></b><span class="small muted" id="promoS"></span></span></button>
+      <p class="small muted" id="aiNote"></p>
+    </div>
+    <div id="loading" class="load col" hidden><h3 id="loadMsg">Drawing your lesson…</h3><div class="bar"><i id="barI"></i></div></div>
+    <div id="lesson" hidden>
+      <div class="deck" id="deck"></div>
+      <div class="nav"><button class="ghost" id="prevBtn">Back</button><div class="dots" id="dots"></div><button class="go" id="nextBtn">Next</button></div>
+    </div>
+  </section>
+  <section id="v-map" hidden>
+    <h2 id="mapTitle">Your knowledge map</h2>
+    <p class="muted" id="mapSub"></p>
+    <div class="mapwrap"><div class="fig" id="fig"><svg id="wheel" role="img" aria-label="Knowledge map"></svg></div><div class="panel" id="panel"></div></div>
+  </section>
+  <section id="v-explore" hidden>
+    <div id="exHome" class="col">
+      <h2 id="exTitle">Learn anything, the whole picture</h2>
+      <p class="muted" id="exSub"></p>
+      <div class="seg" role="group"><button type="button" id="modeLearn" aria-pressed="true">Learn a topic</button><button type="button" id="modeBiz" aria-pressed="false">Start a business</button><button type="button" id="modeGoal" aria-pressed="false">My role or goal</button></div>
+      <form class="search" id="exForm"><input id="exQ" autocomplete="off"><input id="exLoc" autocomplete="off" hidden><button class="go" id="exBtn" type="submit">Explore</button></form>
+      <div class="chips" id="exEx"></div>
+      <div id="exLoad" class="load" hidden><h3 id="exLoadMsg"></h3><div class="bar"><i id="exBar"></i></div></div>
+      <p class="small" id="exErr"></p>
+      <h3 id="exPlansT" hidden></h3><ul class="tlist" id="exPlans"></ul>
+      <h3 id="exRecentT"></h3><ul class="tlist" id="exRecent"></ul>
+    </div>
+    <div id="topicView" hidden></div>
+    <div id="planView" hidden></div>
+  </section>
+  <section id="v-lib" hidden><div class="col"><h2 id="libTitle">Library</h2><ul class="lib" id="libList"></ul></div></section>
+  <p class="note" id="saveNote"></p>
+</main>
+<script>
+/* Ilm platform adapter (standalone app + website).
+   Inside Claude, window.claude already exists and nothing here runs.
+   Everywhere else, lessons come from the Ilm server (/v1/sample), which holds the AI key. */
+(function(){
+  if (window.claude && window.claude.use) return;
+  var API = (window.ILM_API || '').replace(/\/$/, '');
+  var dev = localStorage.getItem('ilm-device');
+  if (!dev) { dev = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('ilm-device', dev); }
+  var native = window.ReactNativeWebView;
+  function err(code, msg){ var e = new Error(msg || code); e.code = code; return e; }
+  var sample = async function(prompt, opts){
+    opts = opts || {};
+    var res;
+    try {
+      res = await fetch(API + '/v1/sample', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ilm-device': dev }, body: JSON.stringify({ prompt: String(prompt), tier: opts.modelTier || 'default' }) });
+    } catch (e) { throw err('offline'); }
+    if (res.status === 429) throw err('rate_limited');
+    if (!res.ok || !res.body) throw err('failed', 'HTTP ' + res.status);
+    var reader = res.body.getReader(), dec = new TextDecoder(), text = '';
+    for (;;) {
+      var r = await reader.read(); if (r.done) break;
+      text += dec.decode(r.value, { stream: true });
+      if (opts.onText) { try { opts.onText({ text: text }); } catch (e) {} }
+    }
+    if (text.indexOf('\u0000ERR') !== -1) throw err('failed');
+    return { text: text };
+  };
+  var tts = {
+    speak: function(t, o){
+      var lang = o && o.language === 'ar' ? 'ar' : 'en';
+      if (native) { native.postMessage(JSON.stringify({ type: 'speak', text: t, lang: lang })); return Promise.resolve(); }
+      if (!('speechSynthesis' in window)) return Promise.resolve();
+      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = lang === 'ar' ? 'ar-SA' : 'en-US'; speechSynthesis.speak(u); return Promise.resolve();
+    },
+    stop: function(){ if (native) native.postMessage(JSON.stringify({ type: 'stop' })); else if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  };
+  var ready = fetch(API + '/v1/health').then(function(r){ return r.ok; }).catch(function(){ return false; });
+  window.claude = { use: async function(cap){
+    if (cap === 'sample') { if (await ready) return sample; throw err('not_granted'); }
+    if (cap === 'tts') return tts;
+    throw err('unavailable');
+  } };
+})();
+
+/* Real photos from Wikipedia / Wikimedia Commons (free licences only). */
+(function(){
+  var cache = {};
+  function lookup(title){
+    if (!title) return Promise.resolve(null);
+    if (cache[title]) return cache[title];
+    var u = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|pageprops&piprop=thumbnail|name&pithumbsize=640&pilicense=free&titles=' + encodeURIComponent(title);
+    return cache[title] = fetch(u).then(function(r){ return r.json(); }).then(function(j){
+      var pages = j && j.query && j.query.pages; if (!pages) return null;
+      var p = pages[Object.keys(pages)[0]];
+      if (!p || p.missing !== undefined || (p.pageprops && p.pageprops.disambiguation !== undefined) || !p.thumbnail) return null;
+      return { src: p.thumbnail.source, file: p.pageimage, page: p.title };
+    }).catch(function(){ return null; });
+  }
+  function fill(el){
+    if (el.dataset.done) return; el.dataset.done = '1';
+    lookup(el.dataset.wiki).then(function(ph){
+      if (!ph) return;
+      var img = new Image(); img.alt = ph.page; img.referrerPolicy = 'no-referrer';
+      img.onload = function(){
+        if (el.classList.contains('realpic')) {
+          el.textContent = ''; el.appendChild(img);
+          var c = document.createElement('figcaption');
+          var a = document.createElement('a'); a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(ph.file || ''); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Photo: Wikimedia Commons';
+          c.appendChild(a); el.appendChild(c); el.hidden = false;
+        } else { el.textContent = ''; el.appendChild(img); el.classList.add('has'); }
+      };
+      img.src = ph.src;
+    });
+  }
+  function scan(root){ (root.querySelectorAll ? root : document).querySelectorAll('[data-wiki]').forEach(fill); }
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { if (n.dataset && n.dataset.wiki) fill(n); scan(n); } }); }); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+</script>
+<script>
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
+{
+const IC={person:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',people:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.9 3.1-6 7-6s7 2.1 7 6M16 14c3 0 6 1.6 6 5"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M14.5 9c0-1-1.1-1.7-2.5-1.7S9.5 8 9.5 9.3s1.1 1.7 2.5 2.2 2.5 1 2.5 2.3-1.1 2-2.5 2-2.5-.8-2.5-1.8"/>',chart:'<path d="M3 21h18M5 16l5-5 4 3 6-7M15 7h5v5"/>',factory:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',ship:'<path d="M3 16l2 4h14l2-4zM12 3v13M12 4l6 9h-6M12 6l-5 7h5"/>',sword:'<path d="M20 4L9 15M20 4h-5M20 4v5M6 13l5 5M7.5 16.5L4 20"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',castle:'<path d="M4 21V8h3v3h3V8h4v3h3V8h3v13zM10 21v-5h4v5"/>',gear:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',atom:'<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',book:'<path d="M4 5c3-1.5 6-1.5 8 0v15c-2-1.5-5-1.5-8 0zM20 5c-3-1.5-6-1.5-8 0v15c2-1.5 5-1.5 8 0z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',rocket:'<path d="M12 2c4 3 5 8 3 13H9C7 10 8 5 12 2zM9 15l-3 4h4M15 15l3 4h-4"/><circle cx="12" cy="9" r="1.8"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',flag:'<path d="M5 21V4h12l-2 4 2 4H5"/>',building:'<path d="M4 21h16M6 21V8l6-4 6 4v13M9 11h1M14 11h1M9 15h1M14 15h1"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',scale:'<path d="M12 3v18M7 21h10M4 7h16M7 7l-3 7h6zM17 7l-3 7h6z"/>',message:'<path d="M4 5h16v11H9l-5 4z"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',warning:'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',column:'<path d="M4 21h16M5 7h14M7 4h10M7 7v14M10.3 7v14M13.7 7v14M17 7v14"/>',flask:'<path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',scroll:'<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2zM6 4a2 2 0 0 0-2 2v2h2M10 9h6M10 13h6"/>',horse:'<path d="M6 21v-6c0-3 2-5 4-6l1-5 2 3 4 1 2 4-2 1-3-1-1 3v6"/>',crown:'<path d="M3 18h18L19 7l-4 4-3-6-3 6-4-4z"/>',water:'<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>',fire:'<path d="M12 21c-4 0-7-2.5-7-6.5 0-4 4-6 4-10 3 1.5 5 4 5 6 1-1 1.5-2 1.5-3 2 1.5 3.5 4 3.5 7 0 4-3 6.5-7 6.5z"/>',check:'<path d="M4 12l5 5L20 6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',road:'<path d="M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v2"/>',hammer:'<path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/>'};
+const ic=(k,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.bulb}</svg>`;
+const F=[['history','History','التاريخ','scroll','#9a5b13'],['business','Business','الأعمال','chart','#0f6b5a'],['strategy','Military & strategy','الحرب والاستراتيجية','shield','#8a2b2b'],['science','Science','العلوم','flask','#1f6fb0'],
+ ['engineering','Engineering','الهندسة','gear','#4a5a70'],['economics','Economics','الاقتصاد','coin','#2f7d3f'],['psychology','Psychology','علم النفس','brain','#b0386a'],['philosophy','Philosophy','الفلسفة','column','#6b4e9b'],
+ ['medicine','Medicine & health','الطب والصحة','heart','#c0392b'],['technology','Technology','التقنية','chip','#3946b0'],['politics','Politics & geography','السياسة والجغرافيا','globe','#7a5c1e'],['arts','Arts & design','الفنون والتصميم','palette','#c2410c']];
+const FD=k=>F.find(x=>x[0]===k)||F[0];
+const T={en:{name:'Ilm',tag:'One short lesson a day, from a different field.',streak:'day streak',count:'lessons',lang:'العربية',today:'Today',map:'My map',lib:'Library',pick:'What will you learn today?',pickSub:'I picked the field you have studied least. Tap another if you prefer.',start:'Start today’s lesson',extra:'Learn one more',connecting:'Connecting…',suggest:'suggested',writing:'Drawing your lesson…',words:'words',key:'Remember this',link:'Connects to',was:'Before',now:'Today',quizN:'Question {n} of {t}',score:'You got {s} of {t}',done:'Saved to your map. Come back tomorrow for a new field.',think:'Think about it',ask:'Ask a follow-up question',askPh:'e.g. How could I use this at work?',askBtn:'Ask',again:'Back to fields',mapT:'Your knowledge map',mapSub:'Each slice is a field. A ring fills in each time you pass a quiz there. Tap a slice to see what you know.',lessonsIn:'lessons',none:'Nothing here yet. Your first lesson in this field will appear here.',concepts:'Ideas you know',libT:'Library',libEmpty:'Your lessons will be listed here.',review:'Review',cloud:'Your progress is saved to your Claude account, so it follows you to any device.',local:'Your progress is saved in this browser only.',noAI:'Can’t reach Ilm right now. Here is a sample lesson so you can try the app.',sample:'Sample lesson',fail:'The lesson could not be made. Please try again.',busy:'Too many requests right now. Wait a minute and try again.',total:'lessons',meta:'{c} picture cards · {q} questions · about 3 minutes',next:'Next',prev:'Back',finish:'Finish',listen:'Listen',pickAns:'Answer the questions to see your score.',what:'What is it?',photos:'See real photos',wiki:'Read more',drawing:'Drawing a picture of it…',nodraw:'The drawing could not be made. Tap “See real photos”.',lessonsT:'Lessons learned',happened:'What happened',should:'What they should have done',forYou:'Your lesson',butT:'But what about…?',whoT:'Who’s who',explore:'Explore',exT:'Learn anything, the whole picture',exS:'Type any topic. Ilm maps its whole world: the people, the money, the strategy, the history, the games and careers, and where to learn more.',exPh:'e.g. Football, Roblox, the Russia–Ukraine war',exBtn:'Explore',exLoad:'Mapping the whole world of',recent:'Your topics',insider:'Insider',learnIt:'Tap to learn',res:'Where to learn more',allT:'All topics',promoT:'Explore any topic',promoS:'Type anything (football, Roblox, a war) and see its whole world.',backTopic:'Back to the topic',branches:'parts',exFail:'The map could not be made. Please try again.',bizT:'Start a business',bizS:'Type a business and where you will open it. Ilm builds the full roadmap: every step, where to buy, what it costs, the skills you need, and a test for each stage.',bizPh:'e.g. Coffee roastery, perfume brand, padel club',locPh:'Where? e.g. Dubai, UAE',bizBtn:'Build my plan',bizEx:['Coffee roastery','Perfume brand','Padel club','Specialty café','Online clothing store','Car detailing'],bizLoad:'Building your business plan for',plans:'Your business plans',startup:'Startup cost',monthly:'Monthly running cost',toOpen:'Time to open',progress:'Progress',estNote:'All costs are AI estimates for planning, not quotes. Check real suppliers, landlords and government fees before you spend.',costBy:'Where the money goes',roadT:'Your roadmap',skillsT:'Skills to learn',movesT:'Do this week',pathT:'Learn before you launch',pathS:'The knowledge a CEO of this business needs, in order. Each one is a full lesson.',pathLoad:'Building your learning path…',pathFail:'Could not build the learning path. Tap to try again.',risks:'Watch out',tip:'Insider tip',stageTest:'Test yourself',loadingStage:'Writing the step-by-step guide…',stageFail:'Could not load this stage. Tap to try again.',toBiz:'Turn this into a business',backPlan:'Back to the plan',learnLabel:'Learn a topic',bizLabel:'Start a business',planFail:'The plan could not be made. Please try again.',passed:'Passed',goalLabel:'My role or goal',goalT:'Learn for your role or goal',goalS:'Tell Ilm who you are or want to become. It builds your learning path across every field, plus the skills, the people to study, and checks to prove you have got it.',goalPh:'e.g. Consultant on a hospital project, MBA student, navy officer',goalBtn:'Build my path',goalEx:['Management consultant','MBA student','Navy officer','New CEO','Football coach','Diplomat'],goalLoad:'Building your learning path for',goalFail:'The path could not be made. Please try again.',plansAll:'Your plans and paths',lessonsDone:'Lessons done',fieldsCov:'Fields covered',timeNeed:'Reading time',mixT:'Your field mix',peopleT:'People to study',checksT:'Can you…?',phaseW:'Phase',min:'min',
+exEx:['Football','Roblox','The Russia–Ukraine war','Bitcoin','Formula 1','Starting a café'],thisL:'This lesson',butL:'Counter-example',whyDiff:'Why it turned out differently',tell:'How to tell which case you are in'},
+ ar:{name:'علم',tag:'درس قصير كل يوم من مجال مختلف.',streak:'أيام متتالية',count:'درس',lang:'English',today:'اليوم',map:'خريطتي',lib:'المكتبة',pick:'ماذا ستتعلم اليوم؟',pickSub:'اخترت المجال الذي درسته أقل. اختر غيره إن شئت.',start:'ابدأ درس اليوم',extra:'درس إضافي',connecting:'جارٍ الاتصال…',suggest:'مقترح',writing:'جارٍ رسم درسك…',words:'كلمة',key:'تذكّر هذا',link:'يرتبط بـ',was:'سابقًا',now:'اليوم',quizN:'السؤال {n} من {t}',score:'أجبت {s} من {t}',done:'حُفظ في خريطتك. عد غدًا لمجال جديد.',think:'فكّر في هذا',ask:'اسأل سؤالًا إضافيًا',askPh:'مثال: كيف أستخدم هذا في عملي؟',askBtn:'اسأل',again:'العودة إلى المجالات',mapT:'خريطة معرفتك',mapSub:'كل شريحة مجال. تمتلئ حلقة كلما نجحت في اختبار فيه. اضغط على شريحة لترى ما تعرفه.',lessonsIn:'دروس',none:'لا شيء بعد. سيظهر هنا أول درس لك في هذا المجال.',concepts:'أفكار تعرفها',libT:'المكتبة',libEmpty:'ستظهر دروسك هنا.',review:'مراجعة',cloud:'تقدّمك محفوظ في حساب Claude ويتبعك على أي جهاز.',local:'تقدّمك محفوظ في هذا المتصفح فقط.',noAI:'تعذّر الاتصال بـ Ilm الآن. هذا درس تجريبي لتجربة التطبيق.',sample:'درس تجريبي',fail:'تعذّر إعداد الدرس. حاول مرة أخرى.',busy:'طلبات كثيرة الآن. انتظر دقيقة ثم حاول.',total:'درس',meta:'{c} بطاقات مصورة · {q} أسئلة · نحو 3 دقائق',next:'التالي',prev:'السابق',finish:'إنهاء',listen:'استمع',pickAns:'أجب عن الأسئلة لترى نتيجتك.',what:'ما هو؟',photos:'شاهد صورًا حقيقية',wiki:'اقرأ المزيد',drawing:'جارٍ رسم صورة له…',nodraw:'تعذّر الرسم. اضغط «شاهد صورًا حقيقية».',lessonsT:'الدروس المستفادة',happened:'ماذا حدث',should:'ما كان يجب أن يفعلوه',forYou:'درسك أنت',butT:'ولكن ماذا عن…؟',whoT:'من هم؟',explore:'استكشف',exT:'تعلّم أي شيء، الصورة كاملة',exS:'اكتب أي موضوع. يرسم «علم» عالمه كاملًا: الناس، والمال، والاستراتيجية، والتاريخ، والألعاب والمهن، ومصادر التعلم.',exPh:'مثال: كرة القدم، روبلوكس، الحرب الروسية الأوكرانية',exBtn:'استكشف',exLoad:'جارٍ رسم عالم',recent:'مواضيعك',insider:'معلومة من الداخل',learnIt:'اضغط لتتعلم',res:'أين تتعلم أكثر',allT:'كل المواضيع',promoT:'استكشف أي موضوع',promoS:'اكتب أي شيء (كرة القدم، روبلوكس، حرب) وشاهد عالمه كاملًا.',backTopic:'العودة إلى الموضوع',branches:'أجزاء',exFail:'تعذّر رسم الخريطة. حاول مرة أخرى.',bizT:'ابدأ مشروعًا',bizS:'اكتب المشروع ومكان افتتاحه. يبني «علم» خريطة الطريق كاملة: كل خطوة، ومن أين تشتري، وكم تكلّف، والمهارات اللازمة، واختبارًا لكل مرحلة.',bizPh:'مثال: محمصة قهوة، علامة عطور، نادي بادل',locPh:'أين؟ مثال: دبي، الإمارات',bizBtn:'ابنِ خطتي',bizEx:['محمصة قهوة','علامة عطور','نادي بادل','مقهى مختص','متجر ملابس إلكتروني','تلميع سيارات'],bizLoad:'جارٍ بناء خطة مشروع',plans:'خطط مشاريعك',startup:'تكلفة البدء',monthly:'التكلفة الشهرية',toOpen:'مدة الافتتاح',progress:'التقدم',estNote:'كل التكاليف تقديرات من الذكاء الاصطناعي للتخطيط وليست عروض أسعار. تحقق من الموردين والإيجارات والرسوم الحكومية قبل الصرف.',costBy:'أين يذهب المال',roadT:'خريطة الطريق',skillsT:'مهارات تحتاجها',movesT:'افعل هذا الأسبوع',pathT:'تعلّم قبل أن تبدأ',pathS:'المعرفة التي يحتاجها مدير هذا المشروع، بالترتيب. كل واحدة درس كامل.',pathLoad:'جارٍ بناء مسار التعلم…',pathFail:'تعذّر بناء مسار التعلم. اضغط للمحاولة مرة أخرى.',risks:'انتبه',tip:'نصيحة من الداخل',stageTest:'اختبر نفسك',loadingStage:'جارٍ كتابة الدليل خطوة بخطوة…',stageFail:'تعذّر تحميل هذه المرحلة. اضغط للمحاولة مرة أخرى.',toBiz:'حوّل هذا إلى مشروع',backPlan:'العودة إلى الخطة',learnLabel:'تعلّم موضوعًا',bizLabel:'ابدأ مشروعًا',planFail:'تعذّر إعداد الخطة. حاول مرة أخرى.',passed:'نجحت',goalLabel:'دوري أو هدفي',goalT:'تعلّم من أجل دورك أو هدفك',goalS:'أخبر «علم» من أنت أو ماذا تريد أن تصبح. يبني لك مسار تعلم عبر كل المجالات، مع المهارات، والأشخاص الذين تتعلم منهم، واختبارات تثبت أنك فهمت.',goalPh:'مثال: مستشار في مشروع مستشفى، طالب ماجستير إدارة أعمال، ضابط بحرية',goalBtn:'ابنِ مساري',goalEx:['مستشار إداري','طالب MBA','ضابط بحرية','مدير تنفيذي جديد','مدرب كرة قدم','دبلوماسي'],goalLoad:'جارٍ بناء مسار التعلم لـ',goalFail:'تعذّر إعداد المسار. حاول مرة أخرى.',plansAll:'خططك ومساراتك',lessonsDone:'دروس مكتملة',fieldsCov:'مجالات',timeNeed:'وقت القراءة',mixT:'مزيج مجالاتك',peopleT:'أشخاص تتعلم منهم',checksT:'هل تستطيع…؟',phaseW:'المرحلة',min:'دقيقة',
+exEx:['كرة القدم','روبلوكس','الحرب الروسية الأوكرانية','البيتكوين','الفورمولا 1','افتتاح مقهى'],thisL:'هذا الدرس',butL:'مثال معاكس',whyDiff:'لماذا كانت النتيجة مختلفة',tell:'كيف تعرف في أي حالة أنت'}};
+const STARTER={id:'starter',field:'history',title:'The Mongol relay: how fast news built an empire',hook:'In the 1200s, news crossed the Mongol Empire faster than rivals could react. That speed was a weapon.',coverIcons:['horse','message','crown'],
+ sections:[{heading:'A chain of fresh horses',text:'The Mongols built the Yam: relay stations across their lands, each with fresh horses, food and riders. A messenger swapped horses and kept going.',visual:{type:'flow',items:[{label:'Rider sets off',icon:'horse'},{label:'Fresh horse at a station',icon:'pin'},{label:'Next rider takes over',icon:'person'},{label:'The Khan hears the news',icon:'crown'}]}},
+ {heading:'Slow empire vs fast empire',text:'Commanders far apart could act together, and the Khan heard about revolts and enemies early. Marco Polo was amazed by it.',visual:{type:'compare',left:{title:'Rivals',icon:'castle',points:['One messenger, one tired horse','News arrives late','Armies react slowly']},right:{title:'Mongol Yam',icon:'horse',points:['Fresh horses at every station','News keeps moving','Commanders act together']}}},
+ {heading:'Use it at work',text:'How long does bad news take to reach the person who can fix it? Shortening that loop is often cheaper than hiring more people.',visual:{type:'cycle',items:[{label:'Problem',icon:'warning'},{label:'Report fast',icon:'message'},{label:'Decide',icon:'bulb'},{label:'Fix',icon:'hammer'}]}}],
+ background:{setting:'Asia and Europe, 1200s',who:[{name:'The Mongol Empire',icon:'horse',is:'An empire of horse-riding peoples from Mongolia that grew to stretch from China to Eastern Europe.'},{name:'Genghis Khan',icon:'crown',is:'The leader who united the Mongol tribes in 1206 and started their conquests.'},{name:'Marco Polo',icon:'ship',is:'A merchant from Venice, Italy, who travelled to the Mongol court in China and wrote about it.'}]},
+ subject:{name:'The Yam relay',what:'A network of relay stations across the Mongol Empire where messengers swapped tired horses for fresh ones.',wiki:'Yam (route)',facts:[{label:'Started',value:'1200s'},{label:'Used by',value:'Genghis Khan'}]},
+ lessons:{happened:'The Mongols paid for stations, horses and riders across the empire, so news never waited.',should:['Build the fast reporting path before a crisis, not during it','Give messengers authority so nobody blocks them','Treat information as worth paying for'],forYou:'Build the fast-news path in your team before you need it.'},
+ counter:{main:'Mongol Yam',mainResult:'Fast news, empire grew',case:'Late Roman Empire',caseResult:'Courier cut back, control faded',story:'Rome had its own state courier service, the cursus publicus. As the Western Empire weakened, the service was cut back and control over distant provinces faded.',why:'A relay only works if it is paid for and protected. Neglect it and speed disappears.',test:['Is bad news reaching the decision-maker within a day?','Is anyone paid to keep the reporting path working?','Would you hear about a problem before your customers do?']},
+ keyIdea:'Whoever learns and reacts fastest often beats whoever is biggest.',connection:'',concepts:['Relay systems','Speed of information','Feedback loops'],
+ quiz:[{q:'What was the main purpose of the Yam?',options:['Collecting taxes from farmers','Moving messages quickly','Training cavalry','Storing grain'],answer:1,why:'It was a relay network, so messages never waited for one tired horse.'},{q:'Which idea does the Yam best show?',options:['Bigger budgets win','Shorter feedback loops win','Secrecy beats openness','Leaders should not hear bad news'],answer:1,why:'Faster information meant faster, coordinated decisions.'},{q:'You run a café chain. What is the Yam-style move?',options:['Open more branches','Raise prices','Get complaints to you within hours','Add managers between you and staff'],answer:2,why:'It shortens the path from problem to decision-maker.'}],think:'What important information reaches you too slowly?'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const arr=a=>Array.isArray(a)?a:[];
+let S={v:1,lang:'en',lessons:[]};let bodies={};let sample=undefined,tts=null,db=null,uid=null;
+let topics={},curTopic=null,plans={},curPlan=null,exMode='learn',openStage=null;try{plans=JSON.parse(localStorage.getItem('ilm-plans')||'{}')}catch(e){}
+try{topics=JSON.parse(localStorage.getItem('ilm-topics')||'{}')}catch(e){}
+let chosen=null,cur=null,curReview=false,answers=[],sel=null,saving=Promise.resolve(),idx=0,nCards=0;
+const L=k=>T[S.lang][k];
+const fname=k=>{const f=FD(k);return S.lang==='ar'?f[2]:f[1]};
+try{const c=JSON.parse(localStorage.getItem('ilm-state')||'null');if(c&&c.lessons)S=c;bodies=JSON.parse(localStorage.getItem('ilm-bodies')||'{}')}catch(e){}
+const level=k=>Math.min(5,S.lessons.filter(l=>l.field===k&&l.total&&l.score/l.total>=0.6).length);
+function suggest(){const last=S.lessons[S.lessons.length-1];let best=null,bn=1e9;F.forEach(([k],i)=>{const n=S.lessons.filter(l=>l.field===k).length+(last&&last.field===k?.5:0)+i/100;if(n<bn){bn=n;best=k}});return best}
+function streak(){const days=new Set(S.lessons.filter(l=>l.total).map(l=>l.date));let d=new Date(),n=0;if(!days.has(today(d)))d.setDate(d.getDate()-1);while(days.has(today(d))){n++;d.setDate(d.getDate()-1)}return n}
+const stateRef=()=>db.doc('data/users/'+uid+'/state');
+const bodyRef=id=>stateRef().collection('lessons').doc(id);
+function persist(body){try{localStorage.setItem('ilm-state',JSON.stringify(S));localStorage.setItem('ilm-bodies',JSON.stringify(bodies))}catch(e){}
+ if(!db)return;const st=JSON.parse(JSON.stringify(S));
+ saving=saving.then(async()=>{if(body)await bodyRef(body.id).set(JSON.parse(JSON.stringify(body)));await stateRef().set(st)}).catch(()=>{$('saveNote').textContent=L('local')})}
+async function getBody(id){if(bodies[id])return bodies[id];if(id==='starter')return STARTER;if(db){try{const s=await bodyRef(id).get();if(s.exists){bodies[id]=JSON.parse(JSON.stringify(s.data()));return bodies[id]}}catch(e){}}return null}
+function texts(){const ar=S.lang==='ar';document.documentElement.lang=S.lang;document.documentElement.dir=ar?'rtl':'ltr';
+ const m={appName:'name',tagline:'tag',lbStreak:'streak',lbCount:'count',langBtn:'lang','tab-today':'today','tab-map':'map','tab-lib':'lib','tab-explore':'explore',exTitle:'exT',exSub:'exS',exBtn:'exBtn',exRecentT:'recent',promoT:'promoT',promoS:'promoS',pickTitle:'pick',pickSub:'pickSub',mapTitle:'mapT',mapSub:'mapSub',libTitle:'libT',loadMsg:'writing'};
+ for(const k in m)$(k).textContent=L(m[k]);
+ $('dateTag').textContent=new Date().toLocaleDateString(ar?'ar-AE':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+ $('saveNote').textContent=db?L('cloud'):L('local')}
+function renderTop(){$('stStreak').textContent=streak();$('stCount').textContent=S.lessons.filter(l=>l.total).length}
+function renderPick(){if(!chosen)chosen=suggest();const sg=suggest();
+ $('chips').innerHTML=F.map(([k,,,icn,col])=>{const lv=level(k);return `<button class="tile" style="--fc:${col}" data-k="${k}" aria-pressed="${k===chosen}">${ic(icn)}<span>${esc(fname(k))}</span><span class="lv">${[0,1,2,3,4].map(r=>`<span class="${r<lv?'on':''}"></span>`).join('')}</span>${k===sg?`<i>${esc(L('suggest'))}</i>`:''}</button>`}).join('');
+ const doneToday=S.lessons.some(l=>l.date===today()&&l.total);
+ $('startBtn').disabled=sample===undefined;
+ $('startBtn').textContent=sample===undefined?L('connecting'):(doneToday?L('extra'):L('start'))}
+function renderAll(){texts();renderExplore();renderTop();renderPick();renderLib();drawMap();renderPanel();if(cur&&!$('lesson').hidden){const k=idx;renderLesson();idx=k;nav()}}
+function show(v){['today','explore','map','lib'].forEach(x=>{$('v-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-selected',x===v)});if(v==='map')drawMap()}
+const ICONLIST=Object.keys(IC).join(', ');
+function prompt(field,focus){const past=S.lessons.slice(-25).reverse().map(l=>`- [${l.field}] ${l.title} (ideas: ${arr(l.concepts).join(', ')})`).join('\n')||'(none yet)';
+ const n=S.lessons.filter(l=>l.field===field).length;
+ return `You are Ilm, a tutor whose goal is to make a curious adult genuinely smarter across every field. Today's lesson must be VISUAL: a deck of picture cards with very little text.
+Field: ${FD(field)[1]}.
+${focus?`FOCUS: this lesson is part of the learner's exploration of the whole ecosystem of "${focus.topic}". Teach exactly this part: "${focus.node}" (branch: ${focus.branch}; ${focus.hook||''}). Go beyond the basics a chatbot gives: insider-level detail, real names, how the best actually do it.
+`:''}Language for every text value: ${S.lang==='ar'?'Modern Standard Arabic, clear and simple, for a Gulf reader':'clear, plain English for a non-specialist'}.
+Lessons the learner already did in this field: ${n}. 0 means beginner: start with a foundational idea. As the number grows, go deeper. Never repeat a past topic.
+Past lessons in all fields, newest first:
+${past}
+Rules:
+- Teach ONE specific, surprising, true and useful idea (a principle, event, mechanism or mental model) with one concrete real example, and how to use it in life or work.
+- 3 cards. Each card: a short heading (max 6 words), text of at most 35 words, and one visual that carries the idea on its own. Use a DIFFERENT visual type on each card.
+- Visual types (labels max 4 words, timeline and compare text max 8 words):
+  {"type":"timeline","items":[{"label":"year or step","text":"what happened","icon":"..."}]} 3-5 items, for history and sequences
+  {"type":"flow","items":[{"label":"","icon":"..."}]} 3-5 items, a process or cause and effect
+  {"type":"cycle","items":[{"label":"","icon":"..."}]} 3-4 items, a loop that repeats
+  {"type":"compare","left":{"title":"","icon":"...","points":["","",""]},"right":{"title":"","icon":"...","points":["","",""]}} two sides: before and after, or two choices
+  {"type":"bars","title":"","unit":"","items":[{"label":"","value":0}]} 2-6 bars, ONLY with real, well-established numbers
+  {"type":"stat","value":"e.g. 1 in 3","label":"max 10 words","icon":"...","of10":3} one striking real number; of10 is 0-10 for a pictogram row, or omit it
+- Icons must come from this list: ${ICONLIST}.
+- Only well-established facts; no invented numbers or quotes.
+- Assume the learner knows NOTHING about the topic. "background" explains, in plain words, every person, country, empire, place or organisation named anywhere in the lesson (2-5 entries), plus when and where it happened. Never use a name in the lesson that is not explained in "background" or "subject".
+- "subject" names the specific real thing, person, event or invention at the centre of the lesson, says in one plain sentence what it is (as if to someone who has never seen it), gives 2-3 key facts, the exact English Wikipedia article title, and a description of what a picture of it should show (in English).
+- "lessons" is ALWAYS required. For a failure: what went wrong and what they should have done instead. For a success: what they did right and what others should copy. Then the lesson for the learner's own life or work.
+- "counter" is ALWAYS required: a real, well-known counter-example where similar behaviour led to the opposite result (e.g. Concorde kept spending and failed, SpaceX kept spending and succeeded). Say why it turned out differently and give 2-3 yes/no questions the learner can ask to tell which case they are in.
+- If one past lesson from ANY field genuinely connects, explain the link in one sentence in "connection" and put its exact title in "connectsTo". Otherwise both are "".
+- 3 quiz questions that test understanding and application, short options, vary which option is correct.
+Return ONLY a JSON object, no code fence:
+{"title":"max 9 words","hook":"one sentence that makes the reader curious","background":{"setting":"when and where, max 8 words","who":[{"name":"","icon":"...","is":"who or what this is, plain words, max 22 words"}]},"subject":{"name":"","what":"one plain sentence","facts":[{"label":"max 3 words","value":"short"}],"wiki":"English Wikipedia title","drawing":"what to draw, e.g. side view of the Concorde airliner with delta wings and drooping nose"},"lessons":{"happened":"max 25 words","should":["max 14 words","",""],"forYou":"one sentence"},"counter":{"main":"short name of this lesson's case","mainResult":"max 6 words","case":"short name of the counter-example","caseResult":"max 6 words","story":"max 30 words","why":"max 25 words","test":["yes/no question","",""]},"coverIcons":["icon","icon","icon"],"sections":[{"heading":"","text":"","visual":{}},{"heading":"","text":"","visual":{}},{"heading":"","text":"","visual":{}}],"keyIdea":"one sentence to remember","connection":"","connectsTo":"","concepts":["2-4 word idea","",""],"quiz":[{"q":"","options":["","","",""],"answer":0,"why":"one sentence"},{"q":"","options":["","","",""],"answer":2,"why":""},{"q":"","options":["","","",""],"answer":1,"why":""}],"think":"one open question to reflect on"}`}
+function parse(t){t=String(t).replace(/^[\s\S]*?\{/,'{').replace(/\}[^}]*$/,'}');const o=JSON.parse(t);
+ if(!o.title||!Array.isArray(o.sections)||!Array.isArray(o.quiz))throw new Error('shape');
+ o.quiz=o.quiz.filter(q=>q&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(+q.answer)).map(q=>({...q,answer:+q.answer}));if(!o.quiz.length)throw new Error('quiz');return o}
+function visual(v){if(!v||typeof v!=='object')return '';const t=v.type;
+ if(t==='timeline')return `<ol class="tl">${arr(v.items).slice(0,6).map(x=>`<li><span class="dot">${ic(x.icon)}</span><div><b>${esc(x.label)}</b>${esc(x.text)}</div></li>`).join('')}</ol>`;
+ if(t==='flow'){const it=arr(v.items).slice(0,5);return `<div class="flow">${it.map((x,i)=>`<div class="node"><span class="dot">${ic(x.icon)}</span><span>${esc(x.label)}</span></div>${i<it.length-1?`<span class="arr"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></span>`:''}`).join('')}</div>`}
+ if(t==='cycle'){const it=arr(v.items).slice(0,5);const n=it.length||1,cx=170,cy=160,R=100;let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--fc)"/></marker></defs>';
+  it.forEach((x,i)=>{const a0=-Math.PI/2+i*2*Math.PI/n+.42,a1=-Math.PI/2+(i+1)*2*Math.PI/n-.42;h+=`<path d="M${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)}A${R},${R} 0 0 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)}" fill="none" stroke="var(--fc)" stroke-width="3" opacity=".55" marker-end="url(#ah)"/>`});
+  it.forEach((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);const ly=py<cy-50?py-40:py+48;h+=`<circle cx="${px}" cy="${py}" r="30" fill="var(--fc)"/><svg x="${px-16}" y="${py-16}" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[x.icon]||IC.bulb}</svg><text x="${px}" y="${ly}" text-anchor="middle">${esc(x.label)}</text>`});
+  return `<svg class="cyc" viewBox="0 0 340 330" role="img">${h}</svg>`}
+ if(t==='compare'){const s=(x,c)=>`<div class="side ${c}"><h4>${ic(x&&x.icon)}${esc(x&&x.title)}</h4><ul>${arr(x&&x.points).slice(0,4).map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`;return `<div class="cmp">${s(v.left,'')}${s(v.right,'b')}</div>`}
+ if(t==='bars'){const it=arr(v.items).filter(x=>x&&isFinite(+x.value)).slice(0,6);const mx=Math.max(...it.map(x=>Math.abs(+x.value)),1);
+  return `<div class="bars">${v.title?`<p class="muted small">${esc(v.title)}</p>`:''}${it.map(x=>`<div class="row"><span>${esc(x.label)}</span><span class="tr"><i style="width:${Math.max(2,Math.abs(+x.value)/mx*100).toFixed(1)}%"></i></span><span class="v">${esc((+x.value).toLocaleString(S.lang==='ar'?'ar-AE':'en-GB'))}${v.unit?' '+esc(v.unit):''}</span></div>`).join('')}</div>`}
+ if(t==='stat'){const has=v.of10!==undefined&&v.of10!==null&&v.of10!==''&&isFinite(+v.of10);const k=Math.max(0,Math.min(10,Math.round(+v.of10||0)));return `<div><div class="big">${esc(v.value)}</div><p class="txt">${esc(v.label)}</p>${has?`<div class="picto">${Array.from({length:10},(_,i)=>`<span class="${i<k?'':'off'}">${ic(v.icon||'person')}</span>`).join('')}</div>`:''}</div>`}
+ return ''}
+function coverArt(o){const all=[FD(o.field)[3],...arr(o.coverIcons).slice(0,3)];
+ const sm=(k,x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.bulb}</svg>`;
+ return `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="none" stroke="#fff" opacity=".15" stroke-width="2"/><circle cx="150" cy="150" r="100" fill="none" stroke="#fff" opacity=".22" stroke-width="2" stroke-dasharray="4 8"/><circle cx="150" cy="150" r="62" fill="#fff" opacity=".14"/>${sm(all[0],105,105,90)}${all[1]?`<circle cx="250" cy="150" r="24" fill="#fff" opacity=".18"/>${sm(all[1],234,134,32)}`:''}${all[2]?`<circle cx="80" cy="221" r="24" fill="#fff" opacity=".18"/>${sm(all[2],64,205,32)}`:''}${all[3]?`<circle cx="80" cy="79" r="20" fill="#fff" opacity=".18"/>${sm(all[3],67,66,26)}`:''}</svg>`}
+const OK_T=new Set(['svg','g','path','circle','ellipse','rect','line','polyline','polygon','text','tspan']);
+const OK_A=new Set(['viewBox','d','cx','cy','r','rx','ry','x','y','x1','y1','x2','y2','dx','dy','width','height','points','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','opacity','fill-opacity','stroke-opacity','transform','font-size','font-weight','text-anchor','stroke-dasharray']);
+const colorOK=v=>/^(#[0-9a-f]{3,8}|none|transparent|currentColor|[a-z]{3,20}|rgba?\([\d.,\s%]+\)|hsla?\([\d.,\s%deg]+\))$/i.test(v.trim());
+function cleanSvg(src){const m=String(src||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;let doc;try{doc=new DOMParser().parseFromString(m[0],'image/svg+xml')}catch(e){return null}
+ const root=doc.documentElement;if(!root||root.localName!=='svg'||doc.getElementsByTagName('parsererror').length)return null;let n=0;
+ const build=nd=>{if(++n>2000)return null;const t=nd.localName;if(!OK_T.has(t))return null;const el=document.createElementNS('http://www.w3.org/2000/svg',t);
+  for(const a of nd.attributes){const k=a.name,v=a.value;if(!OK_A.has(k)||v.length>6000||/url\(|script|expression|&/i.test(v))continue;if((k==='fill'||k==='stroke')&&!colorOK(v))continue;el.setAttribute(k,v)}
+  for(const c of nd.childNodes){if(c.nodeType===3){if(t==='text'||t==='tspan')el.appendChild(document.createTextNode(c.textContent.slice(0,60)))}else if(c.nodeType===1){const k=build(c);if(k)el.appendChild(k)}}return el};
+ const out=build(root);if(!out)return null;out.removeAttribute('width');out.removeAttribute('height');if(!out.getAttribute('viewBox'))out.setAttribute('viewBox','0 0 400 260');out.setAttribute('class','drawing');out.setAttribute('role','img');return out}
+function fillPic(){const el=$('pic');if(!el||!cur)return;el.textContent='';const o=cur;
+ if(o.drawing){const sv=cleanSvg(o.drawing);if(sv){sv.setAttribute('aria-label',String(o.subject&&o.subject.name||''));el.appendChild(sv);return}}
+ if(o._drawing){const w=document.createElement('span');w.className='wait';w.textContent=L('drawing');el.appendChild(w);return}
+ el.innerHTML=ic(FD(o.field)[3]);if(o._drawFail){const p=document.createElement('p');p.className='small';p.style.color='#566664';p.textContent=L('nodraw');el.appendChild(p)}}
+async function drawSubject(o){if(!sample||!o.subject||o.drawing||o._drawing)return;o._drawing=true;if(cur===o)fillPic();
+ try{const r=await sample(`Draw a clear, recognisable illustration of: ${o.subject.drawing||o.subject.name}.
+It is for a short lesson titled "${o.title}". Make the real object's distinctive shape obvious: correct proportions and the key features someone would recognise. A side view or a simple scene, flat colours, dark outlines, on a light background (#eef3f2, do not draw a background rectangle). Add 2-4 short labels (max 3 words each, in ${S.lang==='ar'?'Arabic':'English'}) with thin leader lines pointing at key parts, font-size 13-15, fill #13201f.
+Return ONLY one <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"> element. Use only g, path, circle, ellipse, rect, line, polyline, polygon, text. Only geometry attributes plus fill, stroke, stroke-width, stroke-linecap, stroke-linejoin, opacity, transform, font-size, font-weight, text-anchor. No style, defs, gradients, filters, images, scripts or CSS. Under 7000 characters.`,{modelTier:'default'});
+  const sv=cleanSvg(r.text);if(!sv)throw new Error('svg');o.drawing=new XMLSerializer().serializeToString(sv)}
+ catch(e){o._drawFail=true}
+ o._drawing=false;if(o.drawing){delete o._drawFail;persist(o)}if(cur===o)fillPic()}
+const sayBtn=i=>tts?`<button class="say" data-say="${i}">${ic('message')}${esc(L('listen'))}</button>`:'';
+async function startLesson(focus){if(!sample){openLesson(STARTER,false,true);return}
+ show('today');window.scrollTo({top:0});$('pick').hidden=true;$('lesson').hidden=true;$('loading').hidden=false;$('barI').style.width='4%';$('loadMsg').textContent=L('writing');
+ try{const r=await sample(prompt(chosen,focus),{modelTier:'default',onText:({text})=>{const w=String(text).split(/\s+/).length;$('barI').style.width=Math.min(96,4+w/6)+'%';$('loadMsg').textContent=L('writing')+' '+w+' '+L('words')}});
+  const o=parse(r.text);o.id='l'+Date.now().toString(36);o.field=chosen;o.lang=S.lang;o.date=today();if(focus){if(focus.pid){o.planId=focus.pid;const pl=plans[focus.pid];if(pl&&focus.skill!==undefined){pl.skillLessons=pl.skillLessons||{};pl.skillLessons[focus.skill]=o.id;persistPlan(pl)}if(pl&&focus.path!==undefined){pl.pathLessons=pl.pathLessons||{};pl.pathLessons[focus.path]=o.id;persistPlan(pl)}}o.topicId=focus.tid;o.nodeKey=focus.key;const tp=topics[focus.tid];if(tp){tp.learned=tp.learned||{};tp.learned[focus.key]=o.id;persistTopic(tp)}}
+  bodies[o.id]=o;S.lessons.push({id:o.id,date:o.date,field:o.field,title:o.title,keyIdea:o.keyIdea,concepts:arr(o.concepts),score:0,total:0});persist(o);
+  $('loading').hidden=true;openLesson(o,false);renderTop();renderLib()}
+ catch(e){$('loading').hidden=true;$('pick').hidden=false;if(focus&&focus.pid){openPlan(focus.pid)}else if(focus){show('explore');openTopic(focus.tid)}$('aiNote').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):L('fail'))}</span>`;if(e&&e.code==='not_granted'){sample=null;renderPick()}}}
+function openLesson(o,review,isSample){if(!isSample&&o.subject&&!o.drawing)setTimeout(()=>drawSubject(o),0);cur=o;curReview=!!review;answers=o.quiz.map(()=>null);cur._sample=!!isSample;show('today');$('pick').hidden=true;$('lesson').hidden=false;idx=0;renderLesson();$('deck').scrollTo({left:0});window.scrollTo({top:0})}
+function cards(o){const fd=FD(o.field);const secs=arr(o.sections);const c=[];
+ c.push(`<section class="card cover"><div class="art">${coverArt(o)}</div><div class="cardtop"><span class="tag">${ic(fd[3])}${esc(fname(o.field))}${o._sample?' · '+esc(L('sample')):''}${curReview?' · '+esc(L('review')):''}</span>${sayBtn('c')}</div><div style="flex:1"></div>${o._sample?`<p class="small">${esc(L('noAI'))}</p>`:''}<h2>${esc(o.title)}</h2><p class="hook">${esc(o.hook)}</p><p class="meta">${esc(L('meta').replace('{c}',secs.length).replace('{q}',o.quiz.length))}</p></section>`);
+ if(o.background&&arr(o.background.who).length){const bg=o.background;
+  c.push(`<section class="card"><div class="cardtop"><span class="tag">${ic('people')}${esc(L('whoT'))}</span>${sayBtn('g')}</div>${bg.setting?`<h2 style="display:flex;gap:10px;align-items:center">${ic('pin')}${esc(bg.setting)}</h2>`:''}<ul class="who">${arr(bg.who).slice(0,5).map(w=>`<li><span class="dot" data-wiki="${esc(w&&w.name)}">${ic(w&&w.icon)}</span><div><b>${esc(w&&w.name)}</b>${esc(w&&w.is)}<br><a class="plink" href="${photoUrl(w&&w.name)}" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a></div></li>`).join('')}</ul></section>`)}
+ if(o.subject&&o.subject.what){const sj=o.subject,wq=encodeURIComponent(sj.wiki||sj.name||o.title);
+  c.push(`<section class="card"><div class="cardtop"><span class="tag">${ic('eye')}${esc(L('what'))}</span>${sayBtn('w')}</div><h2>${esc(sj.name)}</h2><figure class="realpic" data-wiki="${esc(sj.wiki||sj.name)}" hidden></figure><div class="pic" id="pic"></div><p class="txt">${esc(sj.what)}</p>${arr(sj.facts).length?`<div class="facts">${arr(sj.facts).slice(0,4).map(f=>`<span>${esc(f&&f.label)}<b>${esc(f&&f.value)}</b></span>`).join('')}</div>`:''}<div class="links"><a href="https://commons.wikimedia.org/w/index.php?search=${wq}&amp;title=Special:MediaSearch&amp;type=image" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(String(sj.wiki||sj.name||'').replace(/ /g,'_'))}" target="_blank" rel="noopener">${ic('book')}${esc(L('wiki'))}</a></div></section>`)}
+ secs.forEach((s,i)=>c.push(`<section class="card"><div class="cardtop"><span class="tag">${i+1} / ${secs.length}</span>${sayBtn(i)}</div><h2>${esc(s.heading)}</h2><div class="vis">${visual(s.visual)}</div><p class="txt">${esc(s.text)}</p></section>`));
+ if(o.lessons&&(o.lessons.happened||arr(o.lessons.should).length)){const ls=o.lessons;
+  c.push(`<section class="card les"><div class="cardtop"><span class="tag">${ic('warning')}${esc(L('lessonsT'))}</span>${sayBtn('l')}</div>${ls.happened?`<div class="blk"><b>${ic('clock')}${esc(L('happened'))}</b>${esc(ls.happened)}</div>`:''}${arr(ls.should).length?`<div class="blk"><b>${ic('target')}${esc(L('should'))}</b><ol>${arr(ls.should).slice(0,4).map(x=>`<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}${ls.forYou?`<div class="you"><small>${esc(L('forYou'))}</small>${esc(ls.forYou)}</div>`:''}</section>`)}
+ if(o.counter&&o.counter.case){const ct=o.counter;
+  c.push(`<section class="card ctr"><div class="cardtop"><span class="tag">${ic('scale')}${esc(L('butT'))}</span>${sayBtn('b')}</div><div class="vs"><div><small>${esc(L('thisL'))}</small><b>${esc(ct.main||(o.subject&&o.subject.name)||o.title)}</b>${esc(ct.mainResult)}</div><span>VS</span><div><small>${esc(L('butL'))}</small><b>${esc(ct.case)}</b>${esc(ct.caseResult)}</div></div>${ct.story?`<p>${esc(ct.story)}</p>`:''}${ct.why?`<div class="why2"><small style="opacity:.75">${esc(L('whyDiff'))}</small><br>${esc(ct.why)}</div>`:''}${arr(ct.test).length?`<div><p style="opacity:.8;font-size:14px">${esc(L('tell'))}</p><ol>${arr(ct.test).slice(0,4).map(x=>`<li>${ic('target')}<span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}</section>`)}
+ c.push(`<section class="card keyc"><div class="cardtop"><span class="tag" style="background:rgba(255,255,255,.18);color:#fff">${ic('bulb')}${esc(L('key'))}</span>${sayBtn('k')}</div><div style="flex:1;display:flex;align-items:center"><p class="bigq">${esc(o.keyIdea)}</p></div>${o.connection?`<div><p class="small" style="opacity:.8">${esc(L('link'))}</p><div class="conn"><div><b>${esc(L('was'))}</b>${esc(o.connectsTo||'')}</div><svg viewBox="0 0 50 24"><path d="M2 12h44M38 5l8 7-8 7" fill="none" stroke="#fff" stroke-width="2.5"/></svg><div><b>${esc(L('now'))}</b>${esc(o.title)}</div></div><p style="margin-top:10px">${esc(o.connection)}</p></div>`:''}</section>`);
+ o.quiz.forEach((q,i)=>c.push(`<section class="card" id="q${i}"></section>`));
+ c.push(`<section class="card" id="fin"></section>`);return c}
+function renderLesson(){const o=cur;document.documentElement.style.setProperty('--fc',FD(o.field)[4]);
+ const c=cards(o);nCards=c.length;$('deck').innerHTML=c.join('');fillPic();o.quiz.forEach((q,i)=>renderQ(i));renderFin();nav()}
+function renderQ(i){const q=cur.quiz[i],a=answers[i];
+ $('q'+i).innerHTML=`<span class="qn">${esc(L('quizN').replace('{n}',i+1).replace('{t}',cur.quiz.length))}</span><h2>${esc(q.q)}</h2><div>${q.options.map((op,j)=>{let c='';if(a!==null){if(j===q.answer)c='right';else if(j===a)c='wrong'}return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${a!==null?'disabled':''}>${esc(op)}</button>`}).join('')}</div>${a!==null?`<p class="why">${esc(q.why)}</p>`:''}`}
+function renderFin(){const o=cur,el=$('fin');if(!answers.every(a=>a!==null)){el.innerHTML=`<p class="muted">${esc(L('pickAns'))}</p>`;return}
+ const sc=answers.filter((a,i)=>a===o.quiz[i].answer).length,t=o.quiz.length,p=sc/t,C=2*Math.PI*60;
+ el.innerHTML=`<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg class="donut" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--soft)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="var(--fc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font-size:30px;font-weight:700;fill:var(--ink)">${sc}/${t}</text></svg><div><h2>${esc(L('score').replace('{s}',sc).replace('{t}',t))}</h2>${curReview||o._sample?'':`<p class="muted">${esc(L('done'))}</p>`}</div></div>
+ ${o.think?`<h3>${esc(L('think'))}</h3><p class="txt">${esc(o.think)}</p>`:''}
+ ${sample?`<h3>${esc(L('ask'))}</h3><textarea id="askQ" placeholder="${esc(L('askPh'))}"></textarea><p><button class="go" id="askBtn">${esc(L('askBtn'))}</button></p><div class="answer" id="askA"></div>`:''}
+ <p><button class="ghost" id="backBtn">${esc(o.planId?L('backPlan'):o.topicId?L('backTopic'):L('again'))}</button></p>`}
+function nav(){$('dots').innerHTML=Array.from({length:nCards},(_,i)=>`<span class="${i===idx?'on':''}"></span>`).join('');
+ $('prevBtn').textContent=L('prev');$('prevBtn').disabled=idx===0;const qi=idx-(nCards-1-cur.quiz.length);
+ const blocked=qi>=0&&qi<cur.quiz.length&&answers[qi]===null;$('nextBtn').textContent=idx>=nCards-2?L('finish'):L('next');$('nextBtn').disabled=idx>=nCards-1||blocked}
+function go(i){i=Math.max(0,Math.min(nCards-1,i));const d=$('deck');d.children[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});idx=i;nav()}
+$('deck').addEventListener('scroll',()=>{const d=$('deck');const w=d.clientWidth+16;const i=Math.round(Math.abs(d.scrollLeft)/w);if(i!==idx&&i<nCards){idx=i;nav()}},{passive:true});
+function answer(i,j){if(answers[i]!==null)return;answers[i]=j;
+ if(answers.every(a=>a!==null)&&!curReview&&!cur._sample){const sc=answers.filter((a,k)=>a===cur.quiz[k].answer).length;const l=S.lessons.find(x=>x.id===cur.id);if(l){l.score=sc;l.total=cur.quiz.length;persist();renderTop();renderLib();renderPick();drawMap();renderPanel()}}
+ renderQ(i);renderFin();nav()}
+async function speak(k){if(!tts)return;const o=cur;let t='';if(k==='c')t=o.title+'. '+o.hook;else if(k==='k')t=o.keyIdea+(o.connection?' '+o.connection:'');else if(k==='g'){const g=o.background;t=[g.setting,...arr(g.who).map(w=>w.name+': '+w.is)].filter(Boolean).join('. ')}else if(k==='b'){const x=o.counter;t=[x.case+'. '+(x.story||''),x.why,...arr(x.test)].filter(Boolean).join(' ')}else if(k==='w')t=o.subject.name+'. '+o.subject.what;else if(k==='l'){const x=o.lessons;t=[x.happened,...arr(x.should),x.forYou].filter(Boolean).join('. ')}else{const s=arr(o.sections)[+k];if(!s)return;t=s.heading+'. '+s.text}
+ try{await tts.speak(t,{language:S.lang})}catch(e){}}
+async function ask(){const q=$('askQ').value.trim();if(!q||!sample)return;const out=$('askA');out.textContent='…';$('askBtn').disabled=true;
+ try{const r=await sample(`You are Ilm, a tutor. The learner just studied this lesson:\n${JSON.stringify({title:cur.title,sections:arr(cur.sections).map(s=>({heading:s.heading,text:s.text})),keyIdea:cur.keyIdea})}\nTheir question: ${q}\nAnswer in ${S.lang==='ar'?'Modern Standard Arabic':'plain English'}, under 120 words, concrete, and end with one short question that makes them think. Plain text, no markdown.`,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+ catch(e){out.textContent=e&&e.code==='rate_limited'?L('busy'):L('fail')}$('askBtn').disabled=false}
+function renderLib(){const ls=S.lessons.slice().reverse();
+ $('libList').innerHTML=ls.length?ls.map(l=>{const fd=FD(l.field);return `<li><button data-id="${esc(l.id)}" style="--fc:${fd[4]}"><span class="dot">${ic(fd[3])}</span><span><span class="d">${esc(l.date)} · ${esc(fname(l.field))}</span>${esc(l.title)}</span><span class="s">${l.total?esc(l.score)+'/'+esc(l.total):'…'}</span></button></li>`}).join(''):`<li class="muted">${esc(L('libEmpty'))}</li>`}
+function sector(cx,cy,r1,r2,a0,a1){const p=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x1,y1]=p(r2,a0),[x2,y2]=p(r2,a1),[x3,y3]=p(r1,a1),[x4,y4]=p(r1,a0);
+ return `M${x1},${y1}A${r2},${r2} 0 0 1 ${x2},${y2}L${x3},${y3}A${r1},${r1} 0 0 0 ${x4},${y4}Z`}
+function drawMap(){const s=$('wheel');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const sm=W<520;const cx=W/2,cy=H/2;const R=Math.min(W,H)/2-(sm?54:84),r0=R*.26;
+ const th=document.documentElement.dataset.theme;const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const empty=dark?'#1b2b2c':'#e9efed';let h='';const step=Math.PI*2/12;
+ F.forEach(([k,,,icn,col],i)=>{const a0=-Math.PI/2+i*step+.025,a1=a0+step-.05;const lv=level(k);
+  for(let r=0;r<5;r++){const ra=r0+(R-r0)*r/5+1.5,rb=r0+(R-r0)*(r+1)/5-1.5;const on=r<lv;
+   h+=`<path d="${sector(cx,cy,ra,rb,a0,a1)}" fill="${on?col:empty}" ${on?`opacity="${(.55+r*.11).toFixed(2)}"`:''} ${k===sel?'stroke="#ff6b4a" stroke-width="2"':''} data-k="${k}"><title>${esc(fname(k))}</title></path>`}
+  const am=(a0+a1)/2;const ix=cx+(r0*.62)*Math.cos(am),iy=cy+(r0*.62)*Math.sin(am);
+  if(!sm)h+=`<svg x="${ix-8}" y="${iy-8}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[icn]}</svg>`;
+  const lr=R+(sm?14:16),x=cx+lr*Math.cos(am),y=cy+lr*Math.sin(am);const c=Math.cos(am);
+  const lab=sm?(S.lang==='ar'?(fname(k).length<=10?fname(k):fname(k).split(' ')[0]):fname(k).split(/[ &]/)[0].slice(0,8)):fname(k);
+  h+=`<text x="${x}" y="${y}" text-anchor="${Math.abs(c)<.2?'middle':(c>0?'start':'end')}" dominant-baseline="middle" ${k===sel?'font-weight="600"':''} data-k="${k}">${esc(lab)}</text>`});
+ const n=S.lessons.filter(l=>l.total).length;
+ h+=`<text x="${cx}" y="${cy+(sm?8:10)}" text-anchor="middle" style="font-size:${sm?22:30}px;font-weight:600">${n}</text>`;
+ s.innerHTML=h}
+function renderPanel(){const k=sel||suggest();const fd=FD(k);const ls=S.lessons.filter(l=>l.field===k&&l.total);const cs=[...new Set(ls.flatMap(l=>arr(l.concepts)))];
+ $('panel').style.setProperty('--fc',fd[4]);
+ $('panel').innerHTML=`<span class="tag">${ic(fd[3])}${esc(fname(k))}</span><h3>${ls.length} ${esc(L('lessonsIn'))}</h3>${ls.length?`<ul>${ls.map(l=>`<li>${esc(l.title)} <span class="muted small">${esc(l.score)}/${esc(l.total)}</span></li>`).join('')}</ul><h3>${esc(L('concepts'))}</h3><p>${cs.map(esc).join(' · ')}</p>`:`<p class="muted">${esc(L('none'))}</p>`}`}
+document.addEventListener('click',async e=>{const b=e.target.closest('button,path,text,g[data-b]');if(!b)return;
+ if(b.matches('.tabs button')){show(b.dataset.v);return}
+ if(b.id==='langBtn'){S.lang=S.lang==='ar'?'en':'ar';persist();renderAll();return}
+ if(b.matches('.tile')){chosen=b.dataset.k;renderPick();return}
+ if(b.id==='startBtn'){$('aiNote').textContent='';startLesson();return}
+ if(b.id==='nextBtn'){go(idx+1);return}
+ if(b.id==='promoBtn'){show('explore');$('exQ').focus();return}
+ if(b.matches('#exEx .chip')){$('exQ').value=b.textContent;if(exMode==='biz')makePlan(b.textContent,$('exLoc').value.trim());else if(exMode==='goal')makeGoal(b.textContent);else exploreTopic(b.textContent);return}
+ if(b.id==='modeLearn'||b.id==='modeBiz'||b.id==='modeGoal'){exMode=b.id==='modeBiz'?'biz':b.id==='modeGoal'?'goal':'learn';renderExplore();return}
+ if(b.matches('.ctick')){const pl=plans[curPlan];if(!pl)return;pl.ticks=pl.ticks||{};const k='c-'+b.dataset.c;if(pl.ticks[k])delete pl.ticks[k];else pl.ticks[k]=true;persistPlan(pl);renderPlan(pl);return}
+ if(b.id==='toBiz'){const t=topics[curTopic];if(t){exMode='biz';$('exQ').value=t.title;$('topicView').hidden=true;$('exHome').hidden=false;renderExplore();$('exLoc').focus()}return}
+ if(b.closest('#exPlans')&&b.dataset.pid){openPlan(b.dataset.pid);return}
+ if(b.id==='allPlans'){$('planView').hidden=true;$('exHome').hidden=false;exMode=(plans[curPlan]&&plans[curPlan].type==='goal')?'goal':'biz';renderExplore();return}
+ if(b.matches('.shead')){toggleStage(+b.dataset.s);return}
+ if(b.matches('.tick')){tickStep(+b.dataset.s,+b.dataset.k);return}
+ if(b.matches('.sopt')){stageAnswer(+b.dataset.s,+b.dataset.q,+b.dataset.o);return}
+ if(b.matches('.skillBtn')){const pl=plans[curPlan];if(!pl)return;const k=+b.dataset.k,sk=pl.skills[k];pl.skillLessons=pl.skillLessons||{};if(pl.skillLessons[k]){const o=await getBody(pl.skillLessons[k]);if(o){openLesson(o,true);return}}chosen='business';startLesson({pid:pl.id,skill:k,topic:pl.title,branch:'Skills for this business',node:sk.name,hook:sk.why});return}
+ if(b.dataset.retry!==undefined){loadStage(+b.dataset.retry);return}
+ if(b.id==='pathRetry'){const pl=plans[curPlan];if(pl)loadPath(pl);return}
+ if(b.matches('.lp')){const pl=plans[curPlan];if(!pl)return;const k=+b.dataset.p,x=pl.path[k];if(pl.pathLessons&&pl.pathLessons[k]){const o=await getBody(pl.pathLessons[k]);const l=S.lessons.find(y=>y.id===pl.pathLessons[k]);if(o){openLesson(o,!!(l&&l.total));return}}chosen=x.field;startLesson({pid:pl.id,path:k,topic:pl.title,branch:(pl.type==='goal'?'Learning path for: '+pl.q:'Founder education')+' / '+FD(x.field)[1],node:x.topic,hook:x.why});return}
+ if(b.closest('#exRecent')&&b.dataset.tid){openTopic(b.dataset.tid);return}
+ if(b.id==='allTopics'){$('topicView').hidden=true;$('exHome').hidden=false;exMode='learn';renderExplore();return}
+ if(b.matches('.nd')){const t=topics[curTopic];if(!t)return;const [bi,ni]=b.dataset.n.split('-').map(Number);const key=bi+'-'+ni;
+  if(t.learned&&t.learned[key]){const o=await getBody(t.learned[key]);const l=S.lessons.find(x=>x.id===t.learned[key]);if(o){openLesson(o,!!(l&&l.total));return}}
+  const br=t.branches[bi],nd=br.nodes[ni];chosen=FD(t.field)[0];startLesson({tid:t.id,key,topic:t.title,branch:br.name,node:nd.name,hook:nd.hook});return}
+ if(b.id==='prevBtn'){go(idx-1);return}
+ if(b.matches('.opt')){answer(+b.dataset.q,+b.dataset.o);return}
+ if(b.matches('.say')){speak(b.dataset.say);return}
+ if(b.id==='askBtn'){ask();return}
+ if(b.id==='backBtn'){if(tts){try{tts.stop()}catch(x){}}if(cur&&cur.planId&&plans[cur.planId]){const pid=cur.planId;$('lesson').hidden=true;$('pick').hidden=false;cur=null;document.documentElement.style.removeProperty('--fc');openPlan(pid);return}if(cur&&cur.topicId&&topics[cur.topicId]){const t=cur.topicId;$('lesson').hidden=true;$('pick').hidden=false;cur=null;document.documentElement.style.removeProperty('--fc');show('explore');openTopic(t);return}$('lesson').hidden=true;$('pick').hidden=false;chosen=null;cur=null;document.documentElement.style.removeProperty('--fc');renderPick();window.scrollTo({top:0});return}
+ if(b.closest('#libList')&&b.dataset.id){const o=await getBody(b.dataset.id);const l=S.lessons.find(x=>x.id===b.dataset.id);if(o)openLesson(o,!!(l&&l.total),o.id==='starter');return}
+ if(b.closest('.radial')){const g=e.target.closest('g[data-b]');if(g){const el=document.getElementById('br'+g.dataset.b);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}return}
+ if(b.closest('#wheel')&&b.dataset.k){sel=b.dataset.k;drawMap();renderPanel()}});
+document.addEventListener('keydown',e=>{if($('lesson').hidden||$('v-today').hidden||e.target.matches('textarea'))return;const fwd=S.lang==='ar'?'ArrowLeft':'ArrowRight',back=S.lang==='ar'?'ArrowRight':'ArrowLeft';
+ if(e.key===fwd&&!$('nextBtn').disabled)go(idx+1);else if(e.key===back)go(idx-1)});
+const ro=new ResizeObserver(drawMap);ro.observe($('wheel'));
+const mo=new MutationObserver(drawMap);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+renderAll();
+$('exForm').addEventListener('submit',e=>{e.preventDefault();const q=$('exQ').value.trim();if(!q)return;if(exMode==='biz')makePlan(q,$('exLoc').value.trim());else if(exMode==='goal')makeGoal(q);else exploreTopic(q)});
+const topicRef=id=>stateRef().collection('topics').doc(id);
+function persistTopic(t){topics[t.id]=t;S.topics=S.topics||[];const i=S.topics.findIndex(x=>x.id===t.id);const sm={id:t.id,title:t.title,field:t.field,date:t.date,n:Object.keys(t.learned||{}).length,total:arr(t.branches).reduce((a,b)=>a+arr(b.nodes).length,0)};if(i>=0)S.topics[i]=sm;else S.topics.unshift(sm);
+ try{localStorage.setItem('ilm-topics',JSON.stringify(topics))}catch(e){}
+ if(db){const body=JSON.parse(JSON.stringify(t));saving=saving.then(()=>topicRef(t.id).set(body)).catch(()=>{})}persist()}
+async function getTopic(id){if(topics[id])return topics[id];if(db){try{const s=await topicRef(id).get();if(s.exists){topics[id]=JSON.parse(JSON.stringify(s.data()));return topics[id]}}catch(e){}}return null}
+function renderExplore(){const bz=exMode==='biz',gl=exMode==='goal';$('modeLearn').setAttribute('aria-pressed',exMode==='learn');$('modeBiz').setAttribute('aria-pressed',bz);$('modeGoal').setAttribute('aria-pressed',gl);$('modeLearn').textContent=L('learnLabel');$('modeBiz').textContent=L('bizLabel');$('modeGoal').textContent=L('goalLabel');$('exTitle').textContent=gl?L('goalT'):bz?L('bizT'):L('exT');$('exSub').textContent=gl?L('goalS'):bz?L('bizS'):L('exS');$('exBtn').textContent=gl?L('goalBtn'):bz?L('bizBtn'):L('exBtn');$('exLoc').hidden=!bz;$('exLoc').placeholder=L('locPh');if(bz&&!$('exLoc').value)$('exLoc').value=S.lang==='ar'?'دبي، الإمارات':'Dubai, UAE';
+ const ps=arr(S.plans);$('exPlansT').hidden=!ps.length;$('exPlansT').textContent=L('plansAll');$('exPlans').innerHTML=ps.map(p=>`<li><button data-pid="${esc(p.id)}" style="--fc:${p.type==='goal'?'#6b4e9b':'#0f6b5a'}"><span class="dot">${ic(p.type==='goal'?'target':'building')}</span><span style="flex:1"><b>${esc(p.title)}</b><br><span class="small muted">${esc(p.loc||'')} · ${esc(p.done||0)} / ${esc(p.total||0)}</span></span></button></li>`).join('');
+ $('exQ').placeholder=gl?L('goalPh'):bz?L('bizPh'):L('exPh');$('exEx').innerHTML=(gl?L('goalEx'):bz?L('bizEx'):L('exEx')).map(x=>`<button class="chip" type="button">${esc(x)}</button>`).join('');
+ const ts=arr(S.topics);$('exRecentT').hidden=!ts.length;
+ $('exRecent').innerHTML=ts.map(t=>{const fd=FD(t.field);return `<li><button data-tid="${esc(t.id)}" style="--fc:${fd[4]}"><span class="dot">${ic(fd[3])}</span><span style="flex:1"><b>${esc(t.title)}</b><br><span class="small muted">${esc(t.n||0)} / ${esc(t.total||0)}</span></span></button></li>`}).join('');
+ if(curTopic&&!$('topicView').hidden&&topics[curTopic])renderTopic(topics[curTopic])}
+function topicPrompt(q){return `You are Ilm, a tutor that shows the WHOLE ecosystem of any topic, not just the basic answer a chatbot gives.
+Topic the learner typed: "${q}".
+Language for every text value: ${S.lang==='ar'?'Modern Standard Arabic, clear and simple, for a Gulf reader':'clear, plain English'}.
+Map everything someone needs to understand this like an insider. Consider: how it really works; the key people and the best practitioners and what they do differently; the money and business; strategy and how experts think; history and big moments; the tools, games and communities around it; careers and how to get in; current debates and risks. Pick the 6 branches that fit THIS topic. Keep every text short: the whole answer must stay under 900 words.
+Be specific with real names and examples. For football that would mean things like Guardiola's positional play, how clubs scout and buy young players from Asia, Africa and South America, Barcelona's La Masia academy and trophies, how transfer fees and agents work, and how EA FC Ultimate Team coins work.
+For sensitive topics such as wars or politics: neutral and factual, show the main perspectives, no graphic detail.
+Only well-established facts. Resources: 5 real, well-known books, documentaries, YouTube channels, podcasts, websites, games or courses you are confident exist.
+field must be one of: ${F.map(f=>f[0]).join(', ')}.
+Icons must come from: ${ICONLIST}.
+Return ONLY a JSON object, no code fence:
+{"title":"short topic name","field":"","summary":"one sentence on why this world is bigger than people think","branches":[{"name":"max 3 words","icon":"","what":"one plain sentence","insider":"one surprising thing insiders know, max 22 words","nodes":[{"name":"max 6 words","hook":"max 12 words"}]}],"resources":[{"name":"","type":"book|video|channel|podcast|site|game|course","why":"max 12 words"}]}
+Each branch has exactly 3 nodes. Put "title", "field" and "summary" first and "resources" last.`}
+function looseJSON(txt){let t=String(txt||'');const a=t.indexOf('{');if(a<0)throw new Error('nojson');t=t.slice(a).replace(/```[\s\S]*$/,'');
+ try{return JSON.parse(t.replace(/\}[^}]*$/,'}'))}catch(e){}
+ const suf=['',']}','}]}',']}]}','"}]}]}','}]}]}','"}]}','"]}]}','"}]}],"resources":[]}',']}],"resources":[]}','}]}],"resources":[]}'];
+ let end=t.length;for(let k=0;k<400&&end>0;k++){const i=t.lastIndexOf('}',end-1);if(i<0)break;const base=t.slice(0,i+1);for(const x of suf){try{return JSON.parse(base+x)}catch(e){}}end=i}
+ throw new Error('parse')}
+async function exploreTopic(q){if(sample===undefined){$('exErr').textContent=L('connecting');for(let i=0;i<40&&sample===undefined;i++)await new Promise(r=>setTimeout(r,250))}
+ if(!sample){$('exErr').textContent=L('noAI');return}
+ $('exErr').textContent='';$('exLoad').hidden=false;$('exLoadMsg').textContent=L('exLoad')+' '+q+'…';$('exBar').style.width='4%';$('exBtn').disabled=true;
+ try{const r=await sample(topicPrompt(q),{modelTier:'default',onText:({text})=>{const w=String(text).split(/\s+/).length;$('exBar').style.width=Math.min(96,4+w/8)+'%'}});
+  let t=looseJSON(r.text);t.branches=arr(t.branches).filter(b=>b&&b.name&&arr(b.nodes).length);if(!t.title||t.branches.length<2)throw new Error('shape');
+  t.branches=arr(t.branches).slice(0,8).map(b=>({...b,nodes:arr(b.nodes).slice(0,5)}));if(!F.some(f=>f[0]===t.field))t.field='history';
+  t.id='t'+Date.now().toString(36);t.q=q;t.date=today();t.learned={};t.lang=S.lang;persistTopic(t);$('exLoad').hidden=true;openTopic(t.id)}
+ catch(e){$('exLoad').hidden=true;$('exErr').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):e&&e.code==='not_granted'?L('noAI'):L('exFail'))}</span> <span class="small muted">(${esc(e&&(e.code||e.message)||'error')})</span>`}
+ $('exBtn').disabled=false}
+async function openTopic(id){const t=await getTopic(id);if(!t)return;curTopic=id;show('explore');$('exHome').hidden=true;$('planView').hidden=true;$('topicView').hidden=false;renderTopic(t);window.scrollTo({top:0})}
+function radial(t){const bs=t.branches,n=bs.length,cx=300,cy=300,R=195;let h='';
+ bs.forEach((b,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>`});
+ bs.forEach((b,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const w=String(b.name||'').split(' ');const l1=w.slice(0,Math.ceil(w.length/2)).join(' '),l2=w.slice(Math.ceil(w.length/2)).join(' ');const up=Math.sin(a)<-.3;const ty=up?y-(l2?92:70):y+80;
+  const nn=arr(b.nodes).length||1,dn=arr(b.nodes).filter((_,j)=>t.learned&&t.learned[i+'-'+j]).length,C=2*Math.PI*54;
+  h+=`<g data-b="${i}"><circle cx="${x}" cy="${y}" r="48" fill="#fff" fill-opacity=".2"/><circle cx="${x}" cy="${y}" r="54" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5"/>${dn?`<circle cx="${x}" cy="${y}" r="54" fill="none" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*dn/nn).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>`:''}<svg x="${x-24}" y="${y-24}" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[b.icon]||IC.bulb}</svg><text x="${x}" y="${ty}" text-anchor="middle">${esc(l1)}${l2?`<tspan x="${x}" dy="24">${esc(l2)}</tspan>`:''}</text></g>`});
+ const tw=String(t.title).split(' ');const t1=tw.slice(0,Math.ceil(tw.length/2)).join(' '),t2=tw.slice(Math.ceil(tw.length/2)).join(' ');
+ h+=`<circle cx="${cx}" cy="${cy}" r="84" fill="#fff"/><text x="${cx}" y="${cy+(t2?-4:9)}" text-anchor="middle" style="fill:${FD(t.field)[4]};font-size:${String(t.title).length>14?20:26}px;font-weight:700">${esc(t1)}${t2?`<tspan x="${cx}" dy="26">${esc(t2)}</tspan>`:''}</text>`;
+ return `<svg class="radial" viewBox="-70 -60 740 720" role="img" aria-label="${esc(t.title)}">${h}</svg>`}
+const photoUrl=q=>`https://www.google.com/search?tbm=isch&amp;q=${encodeURIComponent(String(q||''))}`;
+function resLink(r){const q=encodeURIComponent(String(r&&r.name||''));return /video|channel/.test(r&&r.type)?`https://www.youtube.com/results?search_query=${q}`:`https://www.google.com/search?q=${q}`}
+const RICON={book:'book',video:'eye',channel:'eye',podcast:'message',site:'globe',game:'target',course:'flag'};
+function renderTopic(t){const fd=FD(t.field);const v=$('topicView');v.style.setProperty('--fc',fd[4]);const done=Object.keys(t.learned||{}).length,total=t.branches.reduce((a,b)=>a+arr(b.nodes).length,0);
+ v.innerHTML=`<div class="thero"><div><button class="ghost" id="allTopics">${esc(L('allT'))}</button><p style="margin-top:14px"><span class="tag">${ic(fd[3])}${esc(fname(t.field))} · ${done} / ${total}</span></p><h2>${esc(t.title)}</h2><p style="font-size:18px;opacity:.92">${esc(t.summary)}</p><p style="margin-top:16px"><button class="go" id="toBiz">${ic('building')} ${esc(L('toBiz'))}</button></p></div>${radial(t)}</div>
+ <div class="branches">${t.branches.map((b,i)=>`<section class="br" id="br${i}"><h3><span class="dot">${ic(b.icon)}</span>${esc(b.name)}</h3><a class="plink" href="${photoUrl(t.title+' '+b.name)}" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a><p>${esc(b.what)}</p>${b.insider?`<div class="ins"><b>${esc(L('insider'))}</b>${esc(b.insider)}</div>`:''}${arr(b.nodes).map((n,j)=>{const dn=t.learned&&t.learned[i+'-'+j];return `<button class="nd ${dn?'done':''}" data-n="${i}-${j}"><span>${esc(n.name)}<small>${esc(n.hook)}</small></span>${ic(dn?'check':'book')}</button>`}).join('')}</section>`).join('')}</div>
+ ${arr(t.resources).length?`<h3 style="margin-top:28px">${esc(L('res'))}</h3><ul class="res">${arr(t.resources).slice(0,10).map(r=>`<li><a href="${esc(resLink(r))}" target="_blank" rel="noopener">${ic(RICON[r&&r.type]||'book')}<span><b>${esc(r&&r.name)}</b><small>${esc(r&&r.type)} · ${esc(r&&r.why)}</small></span></a></li>`).join('')}</ul>`:''}`}
+const planRef=id=>stateRef().collection('plans').doc(id);
+function planCounts(p){if(p.type==='goal'){return[Object.keys(p.pathLessons||{}).length,arr(p.path).length]}let d=0,t=0;arr(p.stages).forEach((st,i)=>{const n=arr(st.detail&&st.detail.steps).length;t+=n||1;d+=n?arr(st.detail.steps).filter((_,k)=>p.ticks&&p.ticks[i+'-'+k]).length:0});return[d,t]}
+function persistPlan(p){plans[p.id]=p;S.plans=S.plans||[];const [d,t]=planCounts(p);const sm={id:p.id,title:p.title,loc:p.loc,date:p.date,done:d,total:t};const i=S.plans.findIndex(x=>x.id===p.id);if(i>=0)S.plans[i]=sm;else S.plans.unshift(sm);
+ const noU=(k,v)=>k&&k[0]==='_'?undefined:v;try{localStorage.setItem('ilm-plans',JSON.stringify(plans,noU))}catch(e){}
+ if(db){const body=JSON.parse(JSON.stringify(p,noU));saving=saving.then(()=>planRef(p.id).set(body)).catch(()=>{})}persist()}
+async function getPlan(id){if(plans[id])return plans[id];if(db){try{const s=await planRef(id).get();if(s.exists){plans[id]=JSON.parse(JSON.stringify(s.data()));return plans[id]}}catch(e){}}return null}
+const langLine=()=>S.lang==='ar'?'Modern Standard Arabic, clear and simple, for a Gulf reader':'clear, plain English';
+function planPrompt(q,loc){return `You are Ilm's business mentor. The learner wants to open this business: "${q}", in ${loc}.
+Language for every text value: ${langLine()}.
+Build the roadmap from zero to first customers and growth, for a small but serious start (one founder, modest budget). 6-8 stages in order. Typical stages: learn the trade and test demand; licence and legal; sourcing (name real origin regions and how people actually buy, e.g. direct from farms, auctions, or through importers); shipping, import and customs; location, equipment and production; packaging and brand; selling channels and first customers; growth. Adapt them to THIS business.
+Give realistic cost ranges in the local currency of ${loc} (ISO code) for each stage, plus monthly running costs. Be realistic, not optimistic. Also 3-4 skills the founder must learn (e.g. sales conversations, public speaking, negotiating with suppliers, bookkeeping) and 3 first moves for this week.
+Icons must come from: ${ICONLIST}.
+Return ONLY a JSON object, no code fence, under 600 words:
+{"title":"short business name, e.g. Specialty coffee roastery","summary":"one sentence","currency":"AED","months":"time to open, e.g. 4-6 months","stages":[{"name":"max 4 words","icon":"","goal":"one sentence","costLow":0,"costHigh":0,"time":"e.g. 2-4 weeks"}],"monthly":{"low":0,"high":0,"note":"max 10 words"},"skills":[{"name":"max 5 words","why":"max 14 words"}],"firstMoves":["","",""]}`}
+function stagePrompt(p,i){const st=p.stages[i];return `You are Ilm's business mentor. Business: "${p.title}" in ${p.loc}. Currency: ${p.currency}.
+Roadmap stages: ${p.stages.map((x,j)=>(j+1)+'. '+x.name).join('; ')}.
+Write the detailed how-to for stage ${i+1}: "${st.name}" (${st.goal}).
+Language for every text value: ${langLine()}.
+3-5 concrete steps, in order. For each: what to do, where exactly (real places, platforms, supplier types, government bodies or well-known organisations; if unsure, name the type of supplier instead of inventing a name), and a realistic cost range. Then 2-3 risks, one insider tip, and 2 quiz questions that test whether the founder understood this stage.
+Return ONLY a JSON object, no code fence, under 450 words:
+{"steps":[{"name":"max 6 words","how":"max 30 words","where":"max 20 words","costLow":0,"costHigh":0,"costNote":"max 8 words"}],"risks":["max 14 words"],"tip":"max 25 words","quiz":[{"q":"","options":["","","",""],"answer":0,"why":"one sentence"}]}`}
+const money=(n,c)=>{n=+n||0;const a=Math.abs(n);const v=a>=1e6?(n/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,'')+'M':a>=1e4?Math.round(n/1e3)+'K':Math.round(n).toLocaleString('en');return (c?c+' ':'')+v};
+const range=(a,b,c)=>`${money(a,c)}–${money(b)}`;
+async function waitSample(el){if(sample===undefined){for(let i=0;i<40&&sample===undefined;i++)await new Promise(r=>setTimeout(r,250))}if(!sample){el.textContent=L('noAI');return false}return true}
+async function makePlan(q,loc){loc=loc||'Dubai, UAE';if(!await waitSample($('exErr')))return;
+ $('exErr').textContent='';$('exLoad').hidden=false;$('exLoadMsg').textContent=L('bizLoad')+' '+q+'…';$('exBar').style.width='4%';$('exBtn').disabled=true;
+ try{const r=await sample(planPrompt(q,loc),{modelTier:'default',onText:({text})=>{const w=String(text).split(/\s+/).length;$('exBar').style.width=Math.min(96,4+w/6)+'%'}});
+  const p=looseJSON(r.text);p.stages=arr(p.stages).filter(x=>x&&x.name).slice(0,9);if(!p.title||p.stages.length<3)throw new Error('shape');
+  p.id='p'+Date.now().toString(36);p.q=q;p.loc=loc;p.date=today();p.ticks={};p.quiz={};p.currency=String(p.currency||'AED').slice(0,4);p.skills=arr(p.skills).slice(0,5);p.firstMoves=arr(p.firstMoves).slice(0,5);
+  persistPlan(p);$('exLoad').hidden=true;openPlan(p.id)}
+ catch(e){$('exLoad').hidden=true;$('exErr').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):e&&e.code==='not_granted'?L('noAI'):L('planFail'))}</span> <span class="small muted">(${esc(e&&(e.code||e.message)||'error')})</span>`}
+ $('exBtn').disabled=false}
+async function openPlan(id){const p=await getPlan(id);if(!p)return;curPlan=id;openStage=null;show('explore');$('exHome').hidden=true;$('topicView').hidden=true;$('planView').hidden=false;renderPlan(p);window.scrollTo({top:0});if(p.type!=='goal'&&!arr(p.path).length&&!p._pathLoading)loadPath(p)}
+function renderPlan(p){if(p.type==='goal')return renderGoal(p);const v=$('planView');v.style.setProperty('--fc','#0f6b5a');const c=p.currency;
+ const lo=p.stages.reduce((a,x)=>a+(+x.costLow||0),0),hi=p.stages.reduce((a,x)=>a+(+x.costHigh||0),0);const [d,t]=planCounts(p);const mx=Math.max(...p.stages.map(x=>+x.costHigh||0),1);
+ v.innerHTML=`<div class="thero" style="grid-template-columns:minmax(0,1fr)"><div><button class="ghost" id="allPlans">${esc(L('allT'))}</button><p style="margin-top:14px"><span class="tag">${ic('pin')}${esc(p.loc)}</span></p><h2>${esc(p.title)}</h2><p style="font-size:18px;opacity:.92">${esc(p.summary)}</p>
+  <div class="kpis"><div class="kpi"><small>${esc(L('startup'))}</small><b>${esc(range(lo,hi,c))}</b></div><div class="kpi"><small>${esc(L('monthly'))}</small><b>${esc(range(p.monthly&&p.monthly.low,p.monthly&&p.monthly.high,c))}</b>${p.monthly&&p.monthly.note?`<small>${esc(p.monthly.note)}</small>`:''}</div><div class="kpi"><small>${esc(L('toOpen'))}</small><b>${esc(p.months||'')}</b></div><div class="kpi"><small>${esc(L('progress'))}</small><b>${d} / ${t}</b></div></div>
+  <p class="est">${esc(L('estNote'))}</p></div></div>
+ ${arr(p.firstMoves).length?`<div class="moves"><b>${esc(L('movesT'))}</b><ol>${p.firstMoves.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
+ <h3 style="margin-top:26px">${esc(L('pathT'))}</h3><p class="muted" style="margin:0">${esc(L('pathS'))}</p><div id="pathBox">${pathHTML(p)}</div>
+ <div class="cost"><b>${esc(L('costBy'))}</b> <span class="small muted">(${esc(c)})</span>${p.stages.map(x=>{const l=(+x.costLow||0)/mx*100,h=(+x.costHigh||0)/mx*100;return `<div class="row"><span>${esc(x.name)}</span><span class="tr"><i style="width:${l.toFixed(1)}%"></i><u style="left:${l.toFixed(1)}%;width:${Math.max(0,h-l).toFixed(1)}%"></u></span><span class="v">${esc(range(x.costLow,x.costHigh,''))}</span></div>`}).join('')}</div>
+ <h3 style="margin-top:28px">${esc(L('roadT'))}</h3><ol class="road">${p.stages.map((st,i)=>stageHTML(p,i)).join('')}</ol>
+ ${arr(p.skills).length?`<h3 style="margin-top:24px">${esc(L('skillsT'))}</h3><div class="skills">${p.skills.map((k,j)=>{const dn=p.skillLessons&&p.skillLessons[j];return `<button class="skillBtn ${dn?'done':''}" data-k="${j}"><span class="dot" style="width:40px;height:40px;font-size:20px">${ic(dn?'check':'person')}</span><span><b>${esc(k.name)}</b><small>${esc(k.why)}</small></span></button>`}).join('')}</div>`:''}`}
+function stageHTML(p,i){const st=p.stages[i],dt=st.detail,open=openStage===i;const steps=arr(dt&&dt.steps);const dn=steps.filter((_,k)=>p.ticks&&p.ticks[i+'-'+k]).length;const all=steps.length&&dn===steps.length;
+ let body='';if(open){if(st._loading)body=`<p class="wait" style="color:var(--muted);margin-top:10px">${esc(L('loadingStage'))}</p>`;else if(!dt)body=`<p style="margin-top:10px"><button class="ghost" data-retry="${i}">${esc(L('stageFail'))}</button></p>`;else{
+  body=steps.map((x,k)=>{const on=p.ticks&&p.ticks[i+'-'+k];return `<div class="step"><button class="tick" data-s="${i}" data-k="${k}" aria-pressed="${!!on}" aria-label="${esc(x.name)}">${on?ic('check'):''}</button><div><b>${esc(x.name)}</b>${esc(x.how)}${x.where?`<div class="wh">${ic('pin')} ${esc(x.where)}</div>`:''}<div class="cs">${esc(range(x.costLow,x.costHigh,p.currency))}${x.costNote?` · <span class="muted" style="font-weight:400">${esc(x.costNote)}</span>`:''}</div></div></div>`}).join('');
+  if(arr(dt.risks).length)body+=`<div class="risk"><b>${ic('warning')} ${esc(L('risks'))}</b><ul style="margin:4px 0 0;padding-inline-start:20px">${dt.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
+  if(dt.tip)body+=`<div class="tipb"><b>${ic('bulb')} ${esc(L('tip'))}</b><br>${esc(dt.tip)}</div>`;
+  if(arr(dt.quiz).length)body+=`<div class="sq"><b>${esc(L('stageTest'))}</b>${dt.quiz.map((q,qi)=>{const a=p.quiz&&p.quiz[i+'-'+qi];return `<p>${esc(q.q)}</p>${arr(q.options).map((op,j)=>{let c='';if(a!==undefined&&a!==null){if(j===+q.answer)c='right';else if(j===a)c='wrong'}return `<button class="opt sopt ${c}" data-s="${i}" data-q="${qi}" data-o="${j}" ${a!==undefined&&a!==null?'disabled':''}>${esc(op)}</button>`}).join('')}${a!==undefined&&a!==null?`<p class="why" style="font-weight:400">${esc(q.why)}</p>`:''}`}).join('')}</div>`}}
+ return `<li class="stg"><span class="dot ${all?'ok':''}">${ic(all?'check':st.icon)}<span class="num">${i+1}</span></span><div class="sbox"><button class="shead" data-s="${i}" aria-expanded="${open}"><b>${esc(st.name)}</b><span>${esc(range(st.costLow,st.costHigh,p.currency))} · ${esc(st.time||'')}</span></button><p class="muted" style="margin:4px 0 0">${esc(st.goal)}</p>${steps.length?`<div class="sbar"><i style="width:${(dn/steps.length*100).toFixed(0)}%"></i></div>`:''}${body}</div></li>`}
+function pathHTML(p){if(p._pathLoading)return `<p class="wait" style="color:var(--muted)">${esc(L('pathLoad'))}</p>`;
+ if(!arr(p.path).length)return p._pathFail?`<p><button class="ghost" id="pathRetry">${esc(L('pathFail'))}</button></p>`:'';
+ return `<div class="lpath">${p.path.map((x,k)=>{const fd=FD(x.field);const dn=p.pathLessons&&p.pathLessons[k];return `<button class="lp ${dn?'done':''}" data-p="${k}" style="--fc:${fd[4]}"><span class="n">${dn?ic('check'):k+1}</span><span class="fh">${ic(fd[3])}${esc(fname(x.field))}</span><b>${esc(x.topic)}</b><small>${esc(x.why)}</small></button>`}).join('')}</div>`}
+async function loadPath(p){if(!sample){if(sample===undefined){for(let i=0;i<40&&sample===undefined;i++)await new Promise(r=>setTimeout(r,250))}if(!sample)return}
+ p._pathLoading=true;p._pathFail=false;if(curPlan===p.id&&$('pathBox'))$('pathBox').innerHTML=pathHTML(p);
+ try{const r=await sample(`You are Ilm's business mentor. Business: "${p.title}" in ${p.loc}.
+To run this business well as its CEO, which knowledge must the founder build first? Pick 6 lessons in a sensible learning order. Each lesson belongs to one of these fields: ${F.map(f=>f[0]).join(', ')}. Use at least 4 different fields. For example: psychology for leading a team and understanding customers, economics for pricing and margins, politics and geography for regulation, trade and supply routes, history for lessons from similar businesses that rose or failed, business for strategy and marketing, science or engineering for how the product is actually made.
+Language for every text value: ${langLine()}.
+Return ONLY a JSON object, no code fence: {"path":[{"field":"","topic":"max 7 words, a specific lesson topic","why":"max 14 words, why the CEO of THIS business needs it"}]}`,{modelTier:'default'});
+  const d=looseJSON(r.text);const path=arr(d.path).filter(x=>x&&x.topic).map(x=>({...x,field:F.some(f=>f[0]===x.field)?x.field:'business'})).slice(0,8);if(path.length<3)throw new Error('shape');p.path=path}
+ catch(e){p._pathFail=true}
+ p._pathLoading=false;if(p.path)persistPlan(p);if(curPlan===p.id&&$('pathBox'))$('pathBox').innerHTML=pathHTML(p)}
+function goalPrompt(q){return `You are Ilm, a tutor that builds a personal learning path across every field of knowledge.
+The learner describes their role or goal: "${q}".
+Language for every text value: ${langLine()}.
+Design the path that would make them excellent at it, drawing on MANY fields, not just the obvious one (e.g. a navy officer also needs history of naval battles, psychology of leadership under stress, geography and politics of sea lanes, engineering of ships, medicine for first aid; an MBA student also needs psychology, history of companies, economics, philosophy of ethics).
+3 phases: Foundations, Core, Mastery. 3-4 lessons per phase, each from one of these fields: ${F.map(f=>f[0]).join(', ')}. Use at least 5 different fields overall.
+Also 3-4 practical skills, 3 real, well-known people to study (leaders, practitioners, thinkers) with why, and 4 "Can you...?" checks that prove mastery.
+Return ONLY a JSON object, no code fence, under 650 words:
+{"title":"short name of the path","summary":"one sentence","phases":[{"name":"","lessons":[{"field":"","topic":"max 7 words, specific","why":"max 14 words"}]}],"skills":[{"name":"max 5 words","why":"max 14 words"}],"people":[{"name":"","why":"max 16 words"}],"checks":["Can you ... ? max 14 words"]}`}
+async function makeGoal(q){if(!await waitSample($('exErr')))return;
+ $('exErr').textContent='';$('exLoad').hidden=false;$('exLoadMsg').textContent=L('goalLoad')+' '+q+'…';$('exBar').style.width='4%';$('exBtn').disabled=true;
+ try{const r=await sample(goalPrompt(q),{modelTier:'default',onText:({text})=>{const w=String(text).split(/\s+/).length;$('exBar').style.width=Math.min(96,4+w/6)+'%'}});
+  const d=looseJSON(r.text);const path=[];arr(d.phases).slice(0,4).forEach((ph,pi)=>arr(ph&&ph.lessons).forEach(x=>{if(x&&x.topic)path.push({field:F.some(f=>f[0]===x.field)?x.field:'business',topic:x.topic,why:x.why,phase:pi})}));
+  if(!d.title||path.length<3)throw new Error('shape');
+  const p={type:'goal',id:'g'+Date.now().toString(36),q,title:d.title,summary:d.summary,loc:'',date:today(),phases:arr(d.phases).slice(0,4).map(ph=>({name:ph.name})),path,skills:arr(d.skills).slice(0,5),people:arr(d.people).slice(0,4),checks:arr(d.checks).slice(0,6),ticks:{},pathLessons:{},stages:[]};
+  persistPlan(p);$('exLoad').hidden=true;openPlan(p.id)}
+ catch(e){$('exLoad').hidden=true;$('exErr').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):e&&e.code==='not_granted'?L('noAI'):L('goalFail'))}</span> <span class="small muted">(${esc(e&&(e.code||e.message)||'error')})</span>`}
+ $('exBtn').disabled=false}
+function renderGoal(p){const v=$('planView');v.style.setProperty('--fc','#6b4e9b');const [d,t]=planCounts(p);
+ const cnt={};p.path.forEach(x=>cnt[x.field]=(cnt[x.field]||0)+1);const fk=Object.keys(cnt);
+ const card=(x,k)=>{const fd=FD(x.field);const dn=p.pathLessons&&p.pathLessons[k];return `<button class="lp ${dn?'done':''}" data-p="${k}" style="--fc:${fd[4]}"><span class="n">${dn?ic('check'):k+1}</span><span class="fh">${ic(fd[3])}${esc(fname(x.field))}</span><b>${esc(x.topic)}</b><small>${esc(x.why)}</small></button>`};
+ v.innerHTML=`<div class="thero" style="grid-template-columns:minmax(0,1fr)"><div><button class="ghost" id="allPlans">${esc(L('allT'))}</button><p style="margin-top:14px"><span class="tag">${ic('target')}${esc(p.q)}</span></p><h2>${esc(p.title)}</h2><p style="font-size:18px;opacity:.92">${esc(p.summary)}</p>
+  <div class="kpis"><div class="kpi"><small>${esc(L('lessonsDone'))}</small><b>${d} / ${t}</b></div><div class="kpi"><small>${esc(L('fieldsCov'))}</small><b>${fk.length} / 12</b></div><div class="kpi"><small>${esc(L('timeNeed'))}</small><b>~${t*4} ${esc(L('min'))}</b></div></div></div></div>
+ <div class="cost"><b>${esc(L('mixT'))}</b><div class="mix">${fk.map(k=>`<i style="width:${(cnt[k]/p.path.length*100).toFixed(1)}%;background:${FD(k)[4]}" title="${esc(fname(k))}"></i>`).join('')}</div><div class="mixl">${fk.map(k=>`<span><b style="background:${FD(k)[4]}"></b>${esc(fname(k))} · ${cnt[k]}</span>`).join('')}</div></div>
+ ${arr(p.phases).map((ph,pi)=>{const items=p.path.map((x,k)=>[x,k]).filter(([x])=>x.phase===pi);return items.length?`<div class="phase"><h4><span>${esc(L('phaseW'))} ${pi+1}</span>${esc(ph.name)}</h4><div class="lpath">${items.map(([x,k])=>card(x,k)).join('')}</div></div>`:''}).join('')}
+ ${arr(p.skills).length?`<h3 style="margin-top:26px">${esc(L('skillsT'))}</h3><div class="skills">${p.skills.map((k,j)=>{const dn=p.skillLessons&&p.skillLessons[j];return `<button class="skillBtn ${dn?'done':''}" data-k="${j}"><span class="dot" style="width:40px;height:40px;font-size:20px">${ic(dn?'check':'person')}</span><span><b>${esc(k.name)}</b><small>${esc(k.why)}</small></span></button>`}).join('')}</div>`:''}
+ ${arr(p.people).length?`<h3 style="margin-top:26px">${esc(L('peopleT'))}</h3><div class="ppl">${p.people.map(x=>`<div><b>${esc(x&&x.name)}</b><div class="small muted">${esc(x&&x.why)}</div><a class="plink" href="${photoUrl(x&&x.name)}" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a></div>`).join('')}</div>`:''}
+ ${arr(p.checks).length?`<h3 style="margin-top:26px">${esc(L('checksT'))}</h3><ul class="checks">${p.checks.map((c,i)=>{const on=p.ticks&&p.ticks['c-'+i];return `<li><button class="tick ctick" data-c="${i}" aria-pressed="${!!on}">${on?ic('check'):''}</button><span>${esc(c)}</span></li>`}).join('')}</ul>`:''}`}
+function refreshStage(i){const p=plans[curPlan];if(!p)return;const li=document.querySelectorAll('#planView .stg')[i];if(li){const tmp=document.createElement('ol');tmp.innerHTML=stageHTML(p,i);li.replaceWith(tmp.firstElementChild)}}
+function toggleStage(i){const p=plans[curPlan];if(!p)return;const prev=openStage;openStage=openStage===i?null:i;if(prev!==null&&prev!==i)refreshStage(prev);refreshStage(i);if(openStage===i&&!p.stages[i].detail&&!p.stages[i]._loading)loadStage(i)}
+async function loadStage(i){const p=plans[curPlan];if(!p||!sample)return;const st=p.stages[i];st._loading=true;refreshStage(i);
+ try{const r=await sample(stagePrompt(p,i),{modelTier:'default'});const d=looseJSON(r.text);d.steps=arr(d.steps).filter(x=>x&&x.name).slice(0,6);if(!d.steps.length)throw new Error('shape');d.quiz=arr(d.quiz).filter(q=>q&&arr(q.options).length>=2).slice(0,3);st.detail=d}
+ catch(e){}
+ st._loading=false;if(st.detail)persistPlan(p);if(curPlan===p.id){refreshStage(i);renderPlanHead(p)}}
+function renderPlanHead(p){const kp=document.querySelectorAll('#planView .kpi b');const [d,t]=planCounts(p);if(kp[3])kp[3].textContent=d+' / '+t}
+function tickStep(i,k){const p=plans[curPlan];if(!p)return;p.ticks=p.ticks||{};const key=i+'-'+k;if(p.ticks[key])delete p.ticks[key];else p.ticks[key]=true;persistPlan(p);refreshStage(i);renderPlanHead(p)}
+function stageAnswer(i,qi,o){const p=plans[curPlan];if(!p)return;p.quiz=p.quiz||{};const key=i+'-'+qi;if(p.quiz[key]!==undefined)return;p.quiz[key]=o;persistPlan(p);refreshStage(i)}
+async function init(){const C=window.claude;if(!C||!C.use){sample=null;$('aiNote').textContent=L('noAI');renderAll();return}
+ const [sp,u,d,tt]=await Promise.all([C.use('sample').catch(()=>null),C.use('user').catch(()=>null),C.use('db').catch(()=>null),C.use('tts').catch(()=>null)]);
+ sample=sp||null;tts=tt||null;if(!sp)$('aiNote').textContent=L('noAI');
+ try{const id=u&&await u.id();if(d&&id){db=d;uid=id;
+  const snap=await Promise.race([stateRef().get(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),10000))]);
+  if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));if(r&&Array.isArray(r.lessons)&&r.lessons.length>=S.lessons.length)S=r;else if(S.lessons.length)persist()}
+  else if(S.lessons.length)persist()}}catch(e){db=null}
+ renderAll()}
+init();
+}
+</script>
+</body>
+</html>
