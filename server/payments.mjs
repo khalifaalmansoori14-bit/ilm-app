@@ -8,6 +8,7 @@ const PRICES = {
   plus: { month: process.env.STRIPE_PRICE_PLUS_MONTH, year: process.env.STRIPE_PRICE_PLUS_YEAR },
   founder: { month: process.env.STRIPE_PRICE_FOUNDER_MONTH, year: process.env.STRIPE_PRICE_FOUNDER_YEAR },
 };
+const TRIAL_DAYS = Number(process.env.ILM_TRIAL_DAYS ?? 7);
 export const paymentsOn = Boolean(SK && WH && PRICES.plus.month && PRICES.founder.month);
 
 async function stripe(pathname, params) {
@@ -30,6 +31,8 @@ export async function checkout(user, plan, period, origin) {
     ...(customer ? { customer } : { customer_email: user.email }),
     "metadata[plan]": plan, "metadata[uid]": user.id,
     "subscription_data[metadata][plan]": plan, "subscription_data[metadata][uid]": user.id,
+    // 7-day free trial on Plus for first-time customers.
+    ...(plan === "plus" && !customer && TRIAL_DAYS > 0 ? { "subscription_data[trial_period_days]": TRIAL_DAYS } : {}),
     allow_promotion_codes: true,
     success_url: origin + "/?upgraded=1", cancel_url: origin + "/",
   });

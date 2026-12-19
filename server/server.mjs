@@ -22,6 +22,7 @@ const cache = new Map();
 const keyOf = prompt => createHash("sha256").update(MODEL + "\n" + prompt).digest("hex");
 function remember(k, text) { cache.set(k, text); if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value); }
 
+const interest = {}, interestSeen = new Set(), startedAt = new Date().toISOString();
 const hasKey = Boolean(process.env.ANTHROPIC_API_KEY);
 const client = hasKey ? new Anthropic() : null;
 
@@ -108,6 +109,13 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/v1/health") { res.writeHead(hasKey ? 200 : 503, { "content-type": "application/json" }).end(JSON.stringify({ ok: hasKey, model: MODEL })); return; }
   if (url.pathname === "/v1/sample" && req.method === "POST") return sample(req, res);
   if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS });
+  if (url.pathname === "/v1/interest" && req.method === "POST") {
+    // "Would pay" taps while payments are off. Counted once per device per plan; no personal data.
+    try { const b = await readJson(req); const k = (b.plan === "founder" ? "founder" : "plus") + "-" + (b.period === "year" ? "year" : "month");
+      const d = deviceOf(req); if (!interestSeen.has(d + k)) { interestSeen.add(d + k); interest[k] = (interest[k] || 0) + 1; console.log("INTEREST", k, JSON.stringify(interest)); } } catch {}
+    return json(res, 200, { ok: true });
+  }
+  if (url.pathname === "/v1/stats") return json(res, 200, { wouldPay: interest, since: startedAt });
   if (url.pathname === "/v1/me") { const w = await who(req); return json(res, 200, { plan: w.plan, email: w.user && w.user.email, ...usage(w.id, w.plan) }); }
   if (url.pathname === "/v1/checkout" && req.method === "POST") {
     if (!paymentsOn) return json(res, 503, { code: "payments_off" });
