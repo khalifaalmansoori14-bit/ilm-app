@@ -7,7 +7,11 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { authOn, authConfig, userFrom, planOf, kindOf, take, usage, LIMITS, deleteUser, customerOf } from "./accounts.mjs";
-import { paymentsOn, checkout, portal, webhook, cancelAll } from "./payments.mjs";
+import * as stripePay from "./payments.mjs";
+import * as polarPay from "./polar.mjs";
+// Polar (merchant of record, no licence needed) wins if configured; otherwise Stripe (needs a UAE trade licence).
+const pay = polarPay.polarOn ? { name: "polar", ...polarPay } : { name: stripePay.paymentsOn ? "stripe" : null, ...stripePay };
+const paymentsOn = Boolean(pay.name);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
@@ -43,7 +47,7 @@ async function serveStatic(req, res) {
   if (!file.startsWith(PUBLIC)) { res.writeHead(403).end(); return; }
   try {
     let body = await fs.readFile(file);
-    if (LEGAL.has(p)) body = String(body).replaceAll("{{COMPANY}}", esc(COMPANY)).replaceAll("{{EMAIL}}", esc(SUPPORT)).replaceAll("{{DATE}}", LEGAL_DATE);
+    if (LEGAL.has(p)) body = String(body).replaceAll("{{COMPANY}}", esc(COMPANY)).replaceAll("{{EMAIL}}", esc(SUPPORT)).replaceAll("{{DATE}}", LEGAL_DATE).replaceAll("{{PAYER}}", pay.name === "polar" ? "Polar" : "Stripe");
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": p === "/sw.js" || p.endsWith(".html") ? "no-cache" : "public, max-age=3600" });
     res.end(body);
   } catch { res.writeHead(404, { "content-type": "text/plain" }).end("Not found"); }
@@ -122,10 +126,10 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === "/terms" || url.pathname === "/privacy") { res.writeHead(301, { location: url.pathname + ".html" }).end(); return; }
   // Launch checklist: what is switched on (never shows secrets).
-  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: MODEL, signIn: authOn, payments: paymentsOn, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
+  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: MODEL, signIn: authOn, payments: paymentsOn, paymentProvider: pay.name, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
   if (url.pathname === "/v1/delete-account" && req.method === "POST") {
     const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
-    try { await cancelAll(await customerOf(w.user.id).catch(() => null)); await deleteUser(w.user.id); console.log("account deleted"); return json(res, 200, { ok: true }); }
+    try { if (pay.name === "polar") await pay.cancelAll(w.user.id); else await stripePay.cancelAll(await customerOf(w.user.id).catch(() => null)); await deleteUser(w.user.id); console.log("account deleted"); return json(res, 200, { ok: true }); }
     catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
   }
   if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS, support: SUPPORT || null });
@@ -134,18 +138,23 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/v1/checkout" && req.method === "POST") {
     if (!paymentsOn) return json(res, 503, { code: "payments_off" });
     const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
-    try { const b = await readJson(req); const plan = b.plan === "founder" ? "founder" : "plus"; return json(res, 200, { url: await checkout(w.user, plan, b.period === "year" ? "year" : "month", originOf(req)) }); }
+    try { const b = await readJson(req); const plan = b.plan === "founder" ? "founder" : "plus"; return json(res, 200, { url: await pay.checkout(w.user, plan, b.period === "year" ? "year" : "month", originOf(req)) }); }
     catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
   }
   if (url.pathname === "/v1/portal" && req.method === "POST") {
     const w = await who(req); if (!w.user || !paymentsOn) return json(res, 400, { code: "no" });
-    try { return json(res, 200, { url: await portal(w.user, originOf(req)) }); } catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
+    try { return json(res, 200, { url: await pay.portal(w.user, originOf(req)) }); } catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
   }
   if (url.pathname === "/v1/stripe-webhook" && req.method === "POST") {
-    if (!paymentsOn) return json(res, 404, {});
-    try { const code = await webhook(await readRaw(req), req.headers["stripe-signature"]); return json(res, code, { ok: code === 200 }); }
+    if (pay.name !== "stripe") return json(res, 404, {});
+    try { const code = await pay.webhook(await readRaw(req), req.headers["stripe-signature"]); return json(res, code, { ok: code === 200 }); }
+    catch (e) { console.error(e.message); return json(res, 500, {}); }
+  }
+  if (url.pathname === "/v1/polar-webhook" && req.method === "POST") {
+    if (pay.name !== "polar") return json(res, 404, {});
+    try { const code = await pay.webhook(await readRaw(req), req.headers); return json(res, code, { ok: code === 200 }); }
     catch (e) { console.error(e.message); return json(res, 500, {}); }
   }
   if (req.method === "GET") return serveStatic(req, res);
   res.writeHead(405).end();
-}).listen(PORT, () => console.log(`Ilm running on http://localhost:${PORT}  (AI ${hasKey ? "on, " + MODEL : "OFF: set ANTHROPIC_API_KEY"}; accounts ${authOn ? "on" : "off"}; payments ${paymentsOn ? "on" : "off"})`));
+}).listen(PORT, () => console.log(`Ilm running on http://localhost:${PORT}  (AI ${hasKey ? "on, " + MODEL : "OFF: set ANTHROPIC_API_KEY"}; accounts ${authOn ? "on" : "off"}; payments ${pay.name || "off"})`));
