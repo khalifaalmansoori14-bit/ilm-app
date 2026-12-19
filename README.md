@@ -59,4 +59,10 @@ Everything below is optional. Until it is set up, everyone is a guest (8 AI uses
 
 **Payments (Stripe, needs a UAE trade licence):** create 4 recurring prices (Plus/Founder, monthly/yearly, AED), then set on Render: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PLUS_MONTH`, `STRIPE_PRICE_PLUS_YEAR`, `STRIPE_PRICE_FOUNDER_MONTH`, `STRIPE_PRICE_FOUNDER_YEAR`, and a webhook to `https://<your-site>/v1/stripe-webhook` (events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted) with its `STRIPE_WEBHOOK_SECRET`.
 
+**Business details (needed before taking money):** set `ILM_COMPANY` (the name on your trade licence), `ILM_SUPPORT_EMAIL` and `PUBLIC_URL` (e.g. `https://ilm.ae`) on Render. They appear in the Terms (`/terms`) and Privacy (`/privacy`) pages, which Stripe checks.
+
+**Check what is switched on:** open `/v1/ready` on your site. Every line should say `true` before launch.
+
+**Account deletion:** signed-in users can delete their account from Account. This cancels their Stripe subscription and removes their Supabase user.
+
 **App stores:** Apple and Google require their own in-app purchase system for digital subscriptions bought inside a phone app. The website subscriptions work now; the store apps will need in-app purchases (e.g. RevenueCat) before launch.

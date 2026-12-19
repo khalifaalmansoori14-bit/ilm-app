@@ -64,6 +64,13 @@ export async function profileByCustomer(customerId) {
   return rows && rows[0];
 }
 
+// Delete the account: profile row and the sign-in user (Supabase admin API).
+export async function deleteUser(userId) {
+  await sb(`/rest/v1/profiles?id=eq.${userId}`, { method: "DELETE" }).catch(e => console.error(e.message));
+  await sb(`/auth/v1/admin/users/${userId}`, { method: "DELETE" });
+  planCache.delete(userId);
+}
+
 export async function customerOf(userId) {
   const rows = await sb(`/rest/v1/profiles?id=eq.${userId}&select=stripe_customer`);
   return rows && rows[0] && rows[0].stripe_customer;
