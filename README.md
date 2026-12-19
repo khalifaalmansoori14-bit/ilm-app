@@ -14,6 +14,17 @@ Three parts, one codebase:
 - Installable website (PWA) and native phone app.
 - Daily limits so one person can't run up your AI bill (30 AI calls per phone per day, 3,000 per day in total; change in `render.yaml`).
 
+## Habit and subscription features (Dec 2026)
+- **3-tap onboarding**: goal, favourite fields, days per week. Every lesson is then shaped around the goal.
+- **Daily review**: 1-minute spaced-repetition quiz on past lessons (1, 3, 7, 16, 35 days). Counts for the streak.
+- **Weekly goal + streak shields**: a shield covers a missed day (Free: 1 a month, Plus: 2 a week).
+- **Share card**: a 1080x1350 "Today I learned" image after each lesson.
+- **Paywall**: yearly first, 7-day free Plus trial (Stripe, `ILM_TRIAL_DAYS`), shown once after the 2nd finished lesson.
+- **Would-pay counter**: while payments are off, "Try 7 days free" taps are counted at `/v1/stats` (no personal data; resets on restart).
+
+The app's source is `prototype/index.html` (the Claude version). Rebuild the website after changing it:
+`python3 tools/build-web.py prototype/index.html server/public/index.html tools/platform.js`
+
 ## Steps (who does what)
 
 1. **AI key** (you): create an account at console.anthropic.com, add billing, create an API key. Never paste it in chat.
