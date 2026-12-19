@@ -13,7 +13,7 @@
               founder:['Everything in Plus','Unlimited business plans','Cost dashboards & roadmaps','Skills courses & tests'] },
       limitT:'You used today’s free lessons', limitS:'Come back tomorrow, or upgrade for more.', bizT:'Business plans are a Founder feature', bizS:'Free plans include 1 business plan a day.',
       emailT:'Sign in to Ilm', emailS:'We email you a 6-digit code. No password.', email:'you@example.com', send:'Send code', code:'6-digit code', verify:'Sign in', sent:'Code sent. Check your email.', bad:'That did not work. Try again.', out:'Sign out', guest:'Guest', close:'Close',
-      needSign:'Sign in first, then upgrade.', trial:'Try 7 days free', heroT:'Get smarter every day', heroS:'Plus is free for 7 days. Then {p}. Cancel anytime.', perMo:'AED {m} a month, billed yearly', soonT:'You are on the list. Plus opens soon and you get the 7 days free first.', upT:'You are on a roll', upS:'Keep the habit going with more lessons, learning paths for your goal and streak shields.', later:'Not now' },
+      needSign:'Sign in first, then upgrade.', trial:'Try 7 days free', heroT:'Get smarter every day', heroS:'Plus is free for 7 days. Then {p}. Cancel anytime.', perMo:'AED {m} a month, billed yearly', soonT:'You are on the list. Plus opens soon and you get the 7 days free first.', upT:'You are on a roll', upS:'Keep the habit going with more lessons, learning paths for your goal and streak shields.', later:'Not now', terms:'Terms', privacy:'Privacy', agree:'Subscriptions renew automatically. Cancel anytime in Account. By subscribing you agree to the', and:'and', del:'Delete my account', delQ:'Delete your account and cancel any subscription? This cannot be undone.', delYes:'Yes, delete it', deleted:'Your account was deleted.' },
     ar: { signin:'تسجيل الدخول', account:'الحساب', plans:'الباقات', choose:'اختر باقتك', mo:'/شهريًا', yr:'/سنويًا', monthly:'شهري', yearly:'سنوي · وفّر 33%',
       free:'مجانية', plus:'بلس', founder:'المؤسس', current:'باقتك', upgrade:'ترقية', soon:'الدفع يفتح قريبًا. سنخبرك أولًا.', manage:'إدارة الاشتراك',
       left:function(u,l){ return 'تبقّى ' + Math.max(0, l-u) + ' من ' + l + ' طلبات اليوم'; },
@@ -22,7 +22,7 @@
               founder:['كل مزايا بلس','خطط مشاريع بلا حدود','لوحات التكاليف وخرائط الطريق','دورات واختبارات المهارات'] },
       limitT:'استخدمت دروس اليوم المجانية', limitS:'عد غدًا، أو رقِّ باقتك للمزيد.', bizT:'خطط المشاريع ميزة باقة المؤسس', bizS:'الباقة المجانية تشمل خطة مشروع واحدة يوميًا.',
       emailT:'سجّل الدخول إلى علم', emailS:'نرسل لك رمزًا من 6 أرقام. بلا كلمة مرور.', email:'you@example.com', send:'أرسل الرمز', code:'الرمز من 6 أرقام', verify:'دخول', sent:'تم الإرسال. تفقد بريدك.', bad:'لم ينجح ذلك. حاول مجددًا.', out:'تسجيل الخروج', guest:'زائر', close:'إغلاق',
-      needSign:'سجّل الدخول أولًا ثم رقِّ باقتك.', trial:'جرّب 7 أيام مجانًا', heroT:'كن أذكى كل يوم', heroS:'بلس مجاني لمدة 7 أيام. ثم {p}. ألغِ متى شئت.', perMo:'{m} درهم شهريًا، تُدفع سنويًا', soonT:'أنت في القائمة. بلس يفتح قريبًا وستحصل على 7 أيام مجانية أولًا.', upT:'أنت في أفضل حالاتك', upS:'حافظ على العادة بدروس أكثر ومسارات لهدفك ودروع للسلسلة.', later:'ليس الآن' }
+      needSign:'سجّل الدخول أولًا ثم رقِّ باقتك.', trial:'جرّب 7 أيام مجانًا', heroT:'كن أذكى كل يوم', heroS:'بلس مجاني لمدة 7 أيام. ثم {p}. ألغِ متى شئت.', perMo:'{m} درهم شهريًا، تُدفع سنويًا', soonT:'أنت في القائمة. بلس يفتح قريبًا وستحصل على 7 أيام مجانية أولًا.', upT:'أنت في أفضل حالاتك', upS:'حافظ على العادة بدروس أكثر ومسارات لهدفك ودروع للسلسلة.', later:'ليس الآن', terms:'الشروط', privacy:'الخصوصية', agree:'الاشتراكات تتجدد تلقائيًا. ألغِ متى شئت من الحساب. بالاشتراك أنت توافق على', and:'و', del:'احذف حسابي', delQ:'هل تريد حذف حسابك وإلغاء أي اشتراك؟ لا يمكن التراجع.', delYes:'نعم، احذفه', deleted:'تم حذف حسابك.' }
   };
   var PRICES = { plus:{ month:25, year:199 }, founder:{ month:79, year:699 } };
   function t(k){ var l = document.documentElement.lang === 'ar' ? 'ar' : 'en'; return T[l][k]; }
@@ -52,6 +52,7 @@
     d.addEventListener('click', function(e){ if (e.target === d || e.target.closest('.x')) close(); }); document.body.appendChild(d); return d; }
   function close(){ var o = document.getElementById('isheet'); if (o) o.remove(); }
 
+  function alertNote(msg){ var s = sheet('<button class="x">' + h(t('close')) + '</button><h2>' + h(msg) + '</h2>'); return s; }
   function planName(p){ return p === 'guest' ? t('guest') : t(p) || p; }
   function renderBtn(){
     var b = document.getElementById('acctBtn');
@@ -88,13 +89,17 @@
       var btn = cur ? '<button disabled>' + h(t('current')) + '</button>' : (p === 'free' ? '' : '<button data-up="' + p + '"' + (p === 'plus' ? ' class="hotb"' : '') + '>' + h(p === 'plus' ? t('trial') : t('upgrade')) + '</button>');
       return '<div class="pcard' + (p === 'plus' ? ' hot' : '') + '"><h3>' + h(t(p)) + '</h3><div class="pr">' + price + '</div><ul>' + t('feats')[p].map(function(f){ return '<li>' + h(f) + '</li>'; }).join('') + '</ul>' + btn + '</div>';
     }).join('');
-    var foot = '<p class="inote" id="pnote"></p>';
-    if (cfg && cfg.auth) foot += signed ? '<p class="inote">' + h(me.email || '') + ' · <a href="#" id="signOut">' + h(t('out')) + '</a>' + (me.plan === 'plus' || me.plan === 'founder' ? ' · <a href="#" id="manage">' + h(t('manage')) + '</a>' : '') + '</p>' : '<div class="ifield"><button id="goSign" style="background:#0f5257">' + h(t('signin')) + '</button></div>';
+    var foot = '<p class="inote" id="pnote"></p><p class="inote">' + h(t('agree')) + ' <a href="/terms" target="_blank">' + h(t('terms')) + '</a> ' + h(t('and')) + ' <a href="/privacy" target="_blank">' + h(t('privacy')) + '</a>.</p>';
+    if (cfg && cfg.auth) foot += signed ? '<p class="inote">' + h(me.email || '') + ' · <a href="#" id="signOut">' + h(t('out')) + '</a>' + (me.plan === 'plus' || me.plan === 'founder' ? ' · <a href="#" id="manage">' + h(t('manage')) + '</a>' : '') + ' · <a href="#" id="delAcct">' + h(t('del')) + '</a></p><div id="delBox"></div>' : '<div class="ifield"><button id="goSign" style="background:#0f5257">' + h(t('signin')) + '</button></div>';
     var d = sheet(head + '<div class="pgrid">' + cards + '</div>' + foot);
     d.querySelectorAll('[data-per]').forEach(function(b){ b.onclick = function(){ period = b.dataset.per; openPlans(reason); }; });
     d.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ upgrade(b.dataset.up); }; });
     var gs = d.querySelector('#goSign'); if (gs) gs.onclick = openSignIn;
     var so = d.querySelector('#signOut'); if (so) so.onclick = async function(e){ e.preventDefault(); await sb.auth.signOut(); close(); refresh(); };
+    var da = d.querySelector('#delAcct'); if (da) da.onclick = function(e){ e.preventDefault();
+      var box = d.querySelector('#delBox'); box.innerHTML = '<p class="inote">' + h(t('delQ')) + '</p><div class="ifield"><button id="delYes" style="background:#b4372a">' + h(t('delYes')) + '</button></div>';
+      box.querySelector('#delYes').onclick = async function(){ var r = await fetch(API + '/v1/delete-account', { method: 'POST', headers: await window.__ilmAuthHeader() });
+        if (r.ok) { await sb.auth.signOut(); close(); await refresh(); alertNote(t('deleted')); } else box.innerHTML = '<p class="inote">' + h(t('bad')) + '</p>'; }; };
     var mg = d.querySelector('#manage'); if (mg) mg.onclick = async function(e){ e.preventDefault(); var r = await fetch(API + '/v1/portal', { method: 'POST', headers: await window.__ilmAuthHeader() }); var j = await r.json().catch(function(){ return {}; }); if (j.url) location.href = j.url; };
   }
 

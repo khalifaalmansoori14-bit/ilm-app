@@ -39,6 +39,17 @@ export async function checkout(user, plan, period, origin) {
   return s.url;
 }
 
+// Cancel every live subscription of a customer right away (used when an account is deleted).
+export async function cancelAll(customer) {
+  if (!SK || !customer) return;
+  const r = await fetch("https://api.stripe.com/v1/subscriptions?status=all&limit=100&customer=" + encodeURIComponent(customer), { headers: { authorization: "Bearer " + SK } });
+  const j = await r.json(); if (!r.ok) throw new Error("stripe " + r.status);
+  for (const s of j.data || []) if (!["canceled", "incomplete_expired"].includes(s.status)) {
+    const d = await fetch("https://api.stripe.com/v1/subscriptions/" + s.id, { method: "DELETE", headers: { authorization: "Bearer " + SK } });
+    if (!d.ok) throw new Error("stripe cancel " + d.status);
+  }
+}
+
 export async function portal(user, origin) {
   const customer = await customerOf(user.id);
   if (!customer) throw new Error("no customer");

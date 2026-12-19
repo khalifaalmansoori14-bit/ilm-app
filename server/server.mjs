@@ -6,8 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
-import { authOn, authConfig, userFrom, planOf, kindOf, take, usage, LIMITS } from "./accounts.mjs";
-import { paymentsOn, checkout, portal, webhook } from "./payments.mjs";
+import { authOn, authConfig, userFrom, planOf, kindOf, take, usage, LIMITS, deleteUser, customerOf } from "./accounts.mjs";
+import { paymentsOn, checkout, portal, webhook, cancelAll } from "./payments.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
@@ -29,6 +29,11 @@ const client = hasKey ? new Anthropic() : null;
 const SYSTEM = `You are the engine of Ilm, a learning app with short visual lessons across 12 fields of knowledge, business roadmaps and learning paths.
 Follow the app's request exactly and return only what it asks for (usually JSON or a single SVG). Stay on education. If a request is not about learning, explaining, a business plan or a learning path, reply with {"error":"off_topic"}.`;
 
+// Legal pages (Stripe and the app stores need them). Set ILM_COMPANY and ILM_SUPPORT_EMAIL on Render.
+const COMPANY = process.env.ILM_COMPANY || "Ilm";
+const SUPPORT = process.env.ILM_SUPPORT_EMAIL || "";
+const LEGAL = new Set(["/terms.html", "/privacy.html"]), LEGAL_DATE = "19 December 2026";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".css": "text/css" };
 
 async function serveStatic(req, res) {
@@ -37,7 +42,8 @@ async function serveStatic(req, res) {
   const file = path.join(PUBLIC, path.normalize(p));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403).end(); return; }
   try {
-    const body = await fs.readFile(file);
+    let body = await fs.readFile(file);
+    if (LEGAL.has(p)) body = String(body).replaceAll("{{COMPANY}}", esc(COMPANY)).replaceAll("{{EMAIL}}", esc(SUPPORT)).replaceAll("{{DATE}}", LEGAL_DATE);
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": p === "/sw.js" || p.endsWith(".html") ? "no-cache" : "public, max-age=3600" });
     res.end(body);
   } catch { res.writeHead(404, { "content-type": "text/plain" }).end("Not found"); }
@@ -108,13 +114,21 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/v1/health") { res.writeHead(hasKey ? 200 : 503, { "content-type": "application/json" }).end(JSON.stringify({ ok: hasKey, model: MODEL })); return; }
   if (url.pathname === "/v1/sample" && req.method === "POST") return sample(req, res);
-  if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS });
   if (url.pathname === "/v1/interest" && req.method === "POST") {
     // "Would pay" taps while payments are off. Counted once per device per plan; no personal data.
     try { const b = await readJson(req); const k = (b.plan === "founder" ? "founder" : "plus") + "-" + (b.period === "year" ? "year" : "month");
       const d = deviceOf(req); if (!interestSeen.has(d + k)) { interestSeen.add(d + k); interest[k] = (interest[k] || 0) + 1; console.log("INTEREST", k, JSON.stringify(interest)); } } catch {}
     return json(res, 200, { ok: true });
   }
+  if (url.pathname === "/terms" || url.pathname === "/privacy") { res.writeHead(301, { location: url.pathname + ".html" }).end(); return; }
+  // Launch checklist: what is switched on (never shows secrets).
+  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: MODEL, signIn: authOn, payments: paymentsOn, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
+  if (url.pathname === "/v1/delete-account" && req.method === "POST") {
+    const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
+    try { await cancelAll(await customerOf(w.user.id).catch(() => null)); await deleteUser(w.user.id); console.log("account deleted"); return json(res, 200, { ok: true }); }
+    catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
+  }
+  if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS, support: SUPPORT || null });
   if (url.pathname === "/v1/stats") return json(res, 200, { wouldPay: interest, since: startedAt });
   if (url.pathname === "/v1/me") { const w = await who(req); return json(res, 200, { plan: w.plan, email: w.user && w.user.email, ...usage(w.id, w.plan) }); }
   if (url.pathname === "/v1/checkout" && req.method === "POST") {
