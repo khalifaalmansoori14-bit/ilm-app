@@ -59,6 +59,13 @@ Everything below is optional. Until it is set up, everyone is a guest (8 AI uses
 
 **Payments (Stripe, needs a UAE trade licence):** create 4 recurring prices (Plus/Founder, monthly/yearly, AED), then set on Render: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PLUS_MONTH`, `STRIPE_PRICE_PLUS_YEAR`, `STRIPE_PRICE_FOUNDER_MONTH`, `STRIPE_PRICE_FOUNDER_YEAR`, and a webhook to `https://<your-site>/v1/stripe-webhook` (events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted) with its `STRIPE_WEBHOOK_SECRET`.
 
+**Payments without a trade licence (Polar):** Polar is a merchant of record: it sells Ilm on your behalf and pays you out, so you can start before you have a licence. If Polar is set up, it is used instead of Stripe.
+1. Sign up at polar.sh as an individual and finish identity and payout setup (UAE bank account).
+2. Create 4 subscription products in AED: Plus monthly (25) with a 7-day trial, Plus yearly (199) with a 7-day trial, Founder monthly (79), Founder yearly (699).
+3. Settings → Webhooks → add `https://<your-site>/v1/polar-webhook`, format Raw, events `subscription.*`. Copy the secret.
+4. Settings → create an Organization Access Token.
+5. On Render set: `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PLUS_MONTH`, `POLAR_PLUS_YEAR`, `POLAR_FOUNDER_MONTH`, `POLAR_FOUNDER_YEAR` (product IDs). To test first, use sandbox.polar.sh and add `POLAR_SANDBOX=1`.
+
 **Business details (needed before taking money):** set `ILM_COMPANY` (the name on your trade licence), `ILM_SUPPORT_EMAIL` and `PUBLIC_URL` (e.g. `https://ilm.ae`) on Render. They appear in the Terms (`/terms`) and Privacy (`/privacy`) pages, which Stripe checks.
 
 **Check what is switched on:** open `/v1/ready` on your site. Every line should say `true` before launch.
