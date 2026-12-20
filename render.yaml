@@ -11,6 +11,12 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: ILM_MODEL
+        value: claude-opus-5-5          # strongest model, for every user
+      - key: ILM_EFFORT
+        value: low
+      - key: ILM_DAILY_BUDGET
+        value: "25"                     # USD a day; above it, answers switch to ILM_BACKUP_MODEL until midnight UTC
+      - key: ILM_BACKUP_MODEL
         value: claude-haiku-5-5
       - key: ILM_DEVICE_DAILY
         value: "30"

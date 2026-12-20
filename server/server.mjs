@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { authOn, authConfig, userFrom, planOf, kindOf, take, usage, LIMITS, deleteUser, customerOf } from "./accounts.mjs";
 import * as stripePay from "./payments.mjs";
 import * as polarPay from "./polar.mjs";
+import { record, overBudget, spend, BACKUP } from "./costs.mjs";
 // Polar (merchant of record, no licence needed) wins if configured; otherwise Stripe (needs a UAE trade licence).
 const pay = polarPay.polarOn ? { name: "polar", ...polarPay } : { name: stripePay.paymentsOn ? "stripe" : null, ...stripePay };
 const paymentsOn = Boolean(pay.name);
@@ -16,14 +17,16 @@ const paymentsOn = Boolean(pay.name);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
 const PORT = Number(process.env.PORT || 8787);
+// Everyone gets the strongest model. If today's AI spend passes ILM_DAILY_BUDGET, answers switch to the backup model until midnight UTC.
 const MODEL = process.env.ILM_MODEL || "claude-opus-5-5";
-const EFFORT = process.env.ILM_EFFORT || "low"; // lessons are short; low keeps them fast and cheap
+const EFFORT = process.env.ILM_EFFORT || "low"; // lessons are short; low keeps them fast and affordable
+const modelNow = () => overBudget() ? BACKUP : MODEL;
 const MAX_PROMPT = 24000;
 
 // Saved answers: the same request (e.g. the same topic or first lesson) is answered from memory for free.
 const CACHE_MAX = Number(process.env.ILM_CACHE_MAX || 1000);
 const cache = new Map();
-const keyOf = prompt => createHash("sha256").update(MODEL + "\n" + prompt).digest("hex");
+const keyOf = (model, prompt) => createHash("sha256").update(model + "\n" + prompt).digest("hex");
 function remember(k, text) { cache.set(k, text); if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value); }
 
 const interest = {}, interestSeen = new Set(), startedAt = new Date().toISOString();
@@ -31,7 +34,16 @@ const hasKey = Boolean(process.env.ANTHROPIC_API_KEY);
 const client = hasKey ? new Anthropic() : null;
 
 const SYSTEM = `You are the engine of Ilm, a learning app with short visual lessons across 12 fields of knowledge, business roadmaps and learning paths.
-Follow the app's request exactly and return only what it asks for (usually JSON or a single SVG). Stay on education. If a request is not about learning, explaining, a business plan or a learning path, reply with {"error":"off_topic"}.`;
+Follow the app's request exactly and return only what it asks for (usually JSON or a single SVG). Stay on education. If a request is not about learning, explaining, a business plan or a learning path, reply with {"error":"off_topic"}.
+
+Quality bar (this is what makes Ilm worth paying for):
+- Accuracy first. Before you answer, check every name, date, number and quote. If you are not sure a detail is right, leave it out or say "about". Never invent statistics, quotes or sources.
+- Be specific: real people, real companies, real places, real years. Prefer the surprising but true example over the famous cliché.
+- Show cause and effect: why it happened, not only what happened, and what someone can do differently because of it.
+- Write for a smart reader who is new to the topic: short sentences, no jargon without a plain explanation.
+- Arabic text must be natural Modern Standard Arabic, not a word-for-word translation.
+- Visuals must carry the idea on their own; numbers in charts must be real and to the right scale.
+- Respect every length limit and the exact output format; the app reads your answer with a machine.`;
 
 // Legal pages (Stripe and the app stores need them). Set ILM_COMPANY and ILM_SUPPORT_EMAIL on Render.
 const COMPANY = process.env.ILM_COMPANY || "Ilm";
@@ -75,7 +87,8 @@ async function sample(req, res) {
   try { body = await readJson(req); } catch { res.writeHead(400).end("bad request"); return; }
   const prompt = typeof body.prompt === "string" ? body.prompt : "";
   if (!prompt || prompt.length > MAX_PROMPT) { res.writeHead(400).end("bad prompt"); return; }
-  const k = keyOf(prompt);
+  const model = modelNow();
+  const k = keyOf(model, prompt);
   if (cache.has(k)) {
     const text = cache.get(k); cache.delete(k); cache.set(k, text); // keep recently used
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ilm-cache": "hit" }).end(text);
@@ -89,9 +102,9 @@ async function sample(req, res) {
   res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   try {
     // Server-side fallbacks exist for Opus / Sonnet / Fable, not for Haiku.
-    const fb = /haiku/.test(MODEL) ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
+    const fb = /haiku/.test(model) ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
     const stream = client.beta.messages.stream({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: EFFORT },
@@ -103,6 +116,7 @@ async function sample(req, res) {
       if (event.type === "content_block_delta" && event.delta.type === "text_delta") { text += event.delta.text; res.write(event.delta.text); }
     }
     const final = await stream.finalMessage();
+    record(final.model || model, final.usage);
     if (final.stop_reason === "refusal") res.write("\u0000ERR refusal");
     else if (final.stop_reason === "end_turn" && text) remember(k, text);
   } catch (e) {
@@ -116,7 +130,7 @@ async function sample(req, res) {
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
-  if (url.pathname === "/v1/health") { res.writeHead(hasKey ? 200 : 503, { "content-type": "application/json" }).end(JSON.stringify({ ok: hasKey, model: MODEL })); return; }
+  if (url.pathname === "/v1/health") { res.writeHead(hasKey ? 200 : 503, { "content-type": "application/json" }).end(JSON.stringify({ ok: hasKey, model: modelNow() })); return; }
   if (url.pathname === "/v1/sample" && req.method === "POST") return sample(req, res);
   if (url.pathname === "/v1/interest" && req.method === "POST") {
     // "Would pay" taps while payments are off. Counted once per device per plan; no personal data.
@@ -126,14 +140,14 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === "/terms" || url.pathname === "/privacy") { res.writeHead(301, { location: url.pathname + ".html" }).end(); return; }
   // Launch checklist: what is switched on (never shows secrets).
-  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: MODEL, signIn: authOn, payments: paymentsOn, paymentProvider: pay.name, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
+  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: modelNow(), signIn: authOn, payments: paymentsOn, paymentProvider: pay.name, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
   if (url.pathname === "/v1/delete-account" && req.method === "POST") {
     const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
     try { if (pay.name === "polar") await pay.cancelAll(w.user.id); else await stripePay.cancelAll(await customerOf(w.user.id).catch(() => null)); await deleteUser(w.user.id); console.log("account deleted"); return json(res, 200, { ok: true }); }
     catch (e) { console.error(e.message); return json(res, 500, { code: "failed" }); }
   }
   if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS, support: SUPPORT || null });
-  if (url.pathname === "/v1/stats") return json(res, 200, { wouldPay: interest, since: startedAt });
+  if (url.pathname === "/v1/stats") return json(res, 200, { wouldPay: interest, since: startedAt, ai: spend() });
   if (url.pathname === "/v1/me") { const w = await who(req); return json(res, 200, { plan: w.plan, email: w.user && w.user.email, ...usage(w.id, w.plan) }); }
   if (url.pathname === "/v1/checkout" && req.method === "POST") {
     if (!paymentsOn) return json(res, 503, { code: "payments_off" });
