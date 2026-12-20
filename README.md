@@ -73,3 +73,30 @@ Everything below is optional. Until it is set up, everyone is a guest (8 AI uses
 **Account deletion:** signed-in users can delete their account from Account. This cancels their Stripe subscription and removes their Supabase user.
 
 **App stores:** Apple and Google require their own in-app purchase system for digital subscriptions bought inside a phone app. The website subscriptions work now; the store apps will need in-app purchases (e.g. RevenueCat) before launch.
+
+## App Store and Google Play subscriptions (RevenueCat)
+
+Inside the phone app, Apple and Google require their own payment system, so
+the app sells Plus and Founder through RevenueCat (free until $2.5k/month revenue).
+The website keeps using Polar or Stripe. Both set the same `plan` in Supabase.
+
+1. Apple Developer ($99/yr) and Google Play Console ($25 once). Create the app
+   with bundle id / package `ae.ilm.app`.
+2. In App Store Connect and Play Console, create 4 subscriptions:
+   `ilm_plus_month`, `ilm_plus_year`, `ilm_founder_month`, `ilm_founder_year`
+   (AED 25 / 199 / 79 / 699). Add a 7-day free trial to Plus.
+3. RevenueCat: new project, add both apps, import the products.
+   Entitlements: `plus` and `founder`. Offerings: `plus` and `founder`, each with
+   a Monthly and an Annual package.
+4. Put the two **public** SDK keys in `mobile/app.json` → `extra.revenuecatIos`
+   and `extra.revenuecatAndroid` (public keys are safe in the app).
+5. RevenueCat → Integrations → Webhooks: URL
+   `https://<your site>/v1/revenuecat-webhook`, Authorization header = a long
+   random secret. Put the same secret on Render as `REVENUECAT_WEBHOOK_AUTH`.
+   `/v1/ready` shows `storeSubscriptions: true` when it is on.
+6. `cd mobile && npx eas build --profile production --platform all`, then
+   `npx eas submit`. Store purchases need a real build (not Expo Go).
+
+The app logs in to RevenueCat with the Supabase user id, so users must sign in
+before buying. Plans sheet in the app shows "Restore purchases" (Apple rule) and
+"Manage subscription" opens the store's own page.
