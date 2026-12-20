@@ -10,7 +10,7 @@ def rep(old, new, count=1):
 # phone-friendly head: safe areas, install as an app, theme colour
 rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-    '<meta name="theme-color" content="#0f5257">\n<link rel="manifest" href="/manifest.webmanifest">\n'
+    '<meta name="theme-color" content="#060a12">\n<link rel="manifest" href="/manifest.webmanifest">\n'
     '<link rel="icon" href="/icon-192.png">\n<link rel="apple-touch-icon" href="/icon-192.png">\n'
     '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">')
 rep('</style>', '''
