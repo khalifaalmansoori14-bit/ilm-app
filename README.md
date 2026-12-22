@@ -106,4 +106,5 @@ before buying. Plans sheet in the app shows "Restore purchases" (Apple rule) and
 School tab: the student types a grade and picks a curriculum (UAE Ministry, British, American, CBSE, IB).
 - Subject lists per grade are fixed in `subjectsOf()` in `prototype/index.html`. Update them there when the Ministry changes its study plan.
 - Units and topics are written by the AI in one request per grade (`syllabusPrompt`), then saved on the device. The server also reuses the same answer for every student in that grade until it restarts.
+- Open from Grade 8 (Year 9 in British schools), about age 13+. `minGrade()` sets this. Build a verified parent-consent step before lowering it.
 - They are an outline, not the official syllabus. The app says so, and students can add any topic from their own book.
