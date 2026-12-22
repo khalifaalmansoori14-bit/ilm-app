@@ -6,7 +6,7 @@
   var sb = null, cfg = null, me = { plan: 'guest', used: 0, limit: 0 }, period = 'year';
   var T = {
     en: { signin:'Sign in', account:'Account', plans:'Plans', choose:'Choose your plan', mo:'/month', yr:'/year', monthly:'Monthly', yearly:'Yearly · save 33%',
-      free:'Free', plus:'Plus', founder:'Founder', current:'Your plan', upgrade:'Upgrade', soon:'Payments open soon. We will tell you first.', manage:'Manage subscription',
+      free:'Free', plus:'Plus', founder:'Founder', current:'Your plan', upgrade:'Upgrade', soon:'Payments open soon. We will tell you first.', manage:'Manage subscription', restore:'Restore purchases', buying:'Opening the store…', bought:'Welcome to {p}! 🎉',
       left:function(u,l){ return Math.max(0, l-u) + ' of ' + l + ' AI uses left today'; },
       feats:{ free:['A few lessons a day','Daily review so you remember','Explore any topic','1 streak shield a month'],
               plus:['About 50 lessons a day','Unlimited learning paths for your role','2 streak shields every week'],
@@ -15,7 +15,7 @@
       emailT:'Sign in to Ilm', emailS:'We email you a 6-digit code. No password.', email:'you@example.com', send:'Send code', code:'6-digit code', verify:'Sign in', sent:'Code sent. Check your email.', bad:'That did not work. Try again.', out:'Sign out', guest:'Guest', close:'Close',
       needSign:'Sign in first, then upgrade.', trial:'Try 7 days free', heroT:'Get smarter every day', heroS:'Plus is free for 7 days. Then {p}. Cancel anytime.', perMo:'AED {m} a month, billed yearly', soonT:'You are on the list. Plus opens soon and you get the 7 days free first.', upT:'You are on a roll', upS:'Keep the habit going with more lessons, learning paths for your goal and streak shields.', later:'Not now', terms:'Terms', privacy:'Privacy', agree:'Subscriptions renew automatically. Cancel anytime in Account. By subscribing you agree to the', and:'and', del:'Delete my account', delQ:'Delete your account and cancel any subscription? This cannot be undone.', delYes:'Yes, delete it', deleted:'Your account was deleted.' },
     ar: { signin:'تسجيل الدخول', account:'الحساب', plans:'الباقات', choose:'اختر باقتك', mo:'/شهريًا', yr:'/سنويًا', monthly:'شهري', yearly:'سنوي · وفّر 33%',
-      free:'مجانية', plus:'بلس', founder:'المؤسس', current:'باقتك', upgrade:'ترقية', soon:'الدفع يفتح قريبًا. سنخبرك أولًا.', manage:'إدارة الاشتراك',
+      free:'مجانية', plus:'بلس', founder:'المؤسس', current:'باقتك', upgrade:'ترقية', soon:'الدفع يفتح قريبًا. سنخبرك أولًا.', manage:'إدارة الاشتراك', restore:'استعادة المشتريات', buying:'جارٍ فتح المتجر…', bought:'مرحبًا بك في {p}! 🎉',
       left:function(u,l){ return 'تبقّى ' + Math.max(0, l-u) + ' من ' + l + ' طلبات اليوم'; },
       feats:{ free:['بضعة دروس يوميًا','مراجعة يومية لتتذكر','استكشف أي موضوع','درع واحد للسلسلة شهريًا'],
               plus:['نحو 50 درسًا يوميًا','مسارات تعلم بلا حدود لدورك','درعان للسلسلة كل أسبوع'],
@@ -90,21 +90,42 @@
       return '<div class="pcard' + (p === 'plus' ? ' hot' : '') + '"><h3>' + h(t(p)) + '</h3><div class="pr">' + price + '</div><ul>' + t('feats')[p].map(function(f){ return '<li>' + h(f) + '</li>'; }).join('') + '</ul>' + btn + '</div>';
     }).join('');
     var foot = '<p class="inote" id="pnote"></p><p class="inote">' + h(t('agree')) + ' <a href="/terms" target="_blank">' + h(t('terms')) + '</a> ' + h(t('and')) + ' <a href="/privacy" target="_blank">' + h(t('privacy')) + '</a>.</p>';
-    if (cfg && cfg.auth) foot += signed ? '<p class="inote">' + h(me.email || '') + ' · <a href="#" id="signOut">' + h(t('out')) + '</a>' + (me.plan === 'plus' || me.plan === 'founder' ? ' · <a href="#" id="manage">' + h(t('manage')) + '</a>' : '') + ' · <a href="#" id="delAcct">' + h(t('del')) + '</a></p><div id="delBox"></div>' : '<div class="ifield"><button id="goSign" style="background:#0f5257">' + h(t('signin')) + '</button></div>';
+    if (cfg && cfg.auth) foot += signed ? '<p class="inote">' + h(me.email || '') + ' · <a href="#" id="signOut">' + h(t('out')) + '</a>' + (me.plan === 'plus' || me.plan === 'founder' ? ' · <a href="#" id="manage">' + h(t('manage')) + '</a>' : '') + (NATIVE && NATIVE.iap ? ' · <a href="#" id="restore">' + h(t('restore')) + '</a>' : '') + ' · <a href="#" id="delAcct">' + h(t('del')) + '</a></p><div id="delBox"></div>' : '<div class="ifield"><button id="goSign" style="background:#0f5257">' + h(t('signin')) + '</button></div>';
     var d = sheet(head + '<div class="pgrid">' + cards + '</div>' + foot);
     d.querySelectorAll('[data-per]').forEach(function(b){ b.onclick = function(){ period = b.dataset.per; openPlans(reason); }; });
     d.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ upgrade(b.dataset.up); }; });
     var gs = d.querySelector('#goSign'); if (gs) gs.onclick = openSignIn;
-    var so = d.querySelector('#signOut'); if (so) so.onclick = async function(e){ e.preventDefault(); await sb.auth.signOut(); close(); refresh(); };
+    var so = d.querySelector('#signOut'); if (so) so.onclick = async function(e){ e.preventDefault(); if (NATIVE && NATIVE.iap) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'signout' })); await sb.auth.signOut(); close(); refresh(); };
     var da = d.querySelector('#delAcct'); if (da) da.onclick = function(e){ e.preventDefault();
       var box = d.querySelector('#delBox'); box.innerHTML = '<p class="inote">' + h(t('delQ')) + '</p><div class="ifield"><button id="delYes" style="background:#b4372a">' + h(t('delYes')) + '</button></div>';
       box.querySelector('#delYes').onclick = async function(){ var r = await fetch(API + '/v1/delete-account', { method: 'POST', headers: await window.__ilmAuthHeader() });
         if (r.ok) { await sb.auth.signOut(); close(); await refresh(); alertNote(t('deleted')); } else box.innerHTML = '<p class="inote">' + h(t('bad')) + '</p>'; }; };
-    var mg = d.querySelector('#manage'); if (mg) mg.onclick = async function(e){ e.preventDefault(); var r = await fetch(API + '/v1/portal', { method: 'POST', headers: await window.__ilmAuthHeader() }); var j = await r.json().catch(function(){ return {}; }); if (j.url) location.href = j.url; };
+    var rs = d.querySelector('#restore'); if (rs) rs.onclick = async function(e){ e.preventDefault(); var n = d.querySelector('#pnote'); if (n) n.textContent = t('buying'); var m = await nativeCall({ type: 'restore', userId: me.id }); await afterStore(me.plan === 'free' ? 'plus' : me.plan, m && m.ok); };
+    var mg = d.querySelector('#manage'); if (mg) mg.onclick = async function(e){ e.preventDefault(); if (NATIVE && NATIVE.iap) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'manage' })); return; } var r = await fetch(API + '/v1/portal', { method: 'POST', headers: await window.__ilmAuthHeader() }); var j = await r.json().catch(function(){ return {}; }); if (j.url) location.href = j.url; };
+  }
+
+  var NATIVE = window.ILM_NATIVE || null; // set by the store app
+  var nativeWait = null;
+  window.__ilmNative = function(m){ if (m && m.type === 'buy-result' && nativeWait) { var f = nativeWait; nativeWait = null; f(m); } };
+  function nativeCall(msg){ return new Promise(function(res){ nativeWait = res; window.ReactNativeWebView.postMessage(JSON.stringify(msg)); }); }
+  async function afterStore(plan, ok){
+    var note = document.getElementById('pnote');
+    if (!ok) { if (note) note.textContent = ''; return; }
+    var got = false;
+    for (var i = 0; i < 12; i++) { await refresh(); if (me.plan === plan || (plan === 'plus' && me.plan === 'founder')) { got = true; break; } await new Promise(function(r){ setTimeout(r, 1500); }); }
+    close(); alertNote(got ? t('bought').replace('{p}', t(me.plan)) : t('bad'));
   }
 
   async function upgrade(plan){
     var note = document.getElementById('pnote');
+    if (NATIVE) {
+      // Inside the store app, Apple/Google rules: pay only with the store's own system.
+      if (!NATIVE.iap) { note.textContent = t('soon'); return; }
+      if (me.plan === 'guest') { if (cfg && cfg.auth) { openSignIn(); return; } note.textContent = t('needSign'); return; }
+      note.textContent = t('buying');
+      var r0 = await nativeCall({ type: 'buy', plan: plan, period: period, userId: me.id });
+      return afterStore(plan, r0.ok);
+    }
     if (!cfg || !cfg.payments) {
       // Payments are not live yet: count the interest (no personal data) so we can see who would pay.
       fetch(API + '/v1/interest', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ilm-device': localStorage.getItem('ilm-device') || '' }, body: JSON.stringify({ plan: plan, period: period }) }).catch(function(){});
