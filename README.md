@@ -100,3 +100,10 @@ The website keeps using Polar or Stripe. Both set the same `plan` in Supabase.
 The app logs in to RevenueCat with the Supabase user id, so users must sign in
 before buying. Plans sheet in the app shows "Restore purchases" (Apple rule) and
 "Manage subscription" opens the store's own page.
+
+## School mode
+
+School tab: the student types a grade and picks a curriculum (UAE Ministry, British, American, CBSE, IB).
+- Subject lists per grade are fixed in `subjectsOf()` in `prototype/index.html`. Update them there when the Ministry changes its study plan.
+- Units and topics are written by the AI in one request per grade (`syllabusPrompt`), then saved on the device. The server also reuses the same answer for every student in that grade until it restarts.
+- They are an outline, not the official syllabus. The app says so, and students can add any topic from their own book.
