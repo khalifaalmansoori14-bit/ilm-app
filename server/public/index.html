@@ -955,7 +955,18 @@ Rules:
 - 3 quiz questions that test understanding and application, short options, vary which option is correct.
 Return ONLY a JSON object, no code fence:
 {"title":"max 9 words","hook":"one sentence that makes the reader curious","background":{"setting":"when and where, max 8 words","who":[{"name":"","icon":"...","is":"who or what this is, plain words, max 22 words"}]},"subject":{"name":"","what":"one plain sentence","facts":[{"label":"max 3 words","value":"short"}],"wiki":"English Wikipedia title","drawing":"what to draw, e.g. side view of the Concorde airliner with delta wings and drooping nose"},"lessons":{"happened":"max 25 words","should":["max 14 words","",""],"forYou":"one sentence"},"counter":{"main":"short name of this lesson's case","mainResult":"max 6 words","case":"short name of the counter-example","caseResult":"max 6 words","story":"max 30 words","why":"max 25 words","test":["yes/no question","",""]},"coverIcons":["icon","icon","icon"],"sections":[{"heading":"","text":"","visual":{}},{"heading":"","text":"","visual":{}},{"heading":"","text":"","visual":{}}],"keyIdea":"one sentence to remember","connection":"","connectsTo":"","concepts":["2-4 word idea","",""],"quiz":[{"q":"","options":["","","",""],"answer":0,"why":"one sentence"},{"q":"","options":["","","",""],"answer":2,"why":""},{"q":"","options":["","","",""],"answer":1,"why":""}],"think":"one open question to reflect on"}`}
-function parse(t){t=String(t).replace(/^[\s\S]*?\{/,'{').replace(/\}[^}]*$/,'}');const o=JSON.parse(t);
+// The AI sometimes forgets a closing bracket; close it where it belongs instead of failing the lesson.
+function fixJSON(t){let o='',st=[],inS=false,esc=false,lastComma=-1;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(inS){o+=c;if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inS=false;continue}
+  if(c==='"'){inS=true;o+=c;continue}
+  if(c==='{'||c==='['){st.push(c);o+=c;continue}
+  if(c==='}'||c===']'){const want=c==='}'?'{':'[';while(st.length&&st[st.length-1]!==want)o+=st.pop()==='{'?'}':']';st.pop();o+=c;continue}
+  if(c===','){lastComma=o.length;o+=c;continue}
+  if(c===':'&&st[st.length-1]==='['&&lastComma>=0){let closers='';while(st.length&&st[st.length-1]==='['){st.pop();closers+=']'}o=o.slice(0,lastComma)+closers+o.slice(lastComma);o+=c;continue}
+  o+=c}
+ if(inS)o+='"';while(st.length)o+=st.pop()==='{'?'}':']';return o}
+function parse(t){t=String(t).replace(/^[\s\S]*?\{/,'{').replace(/\}[^}]*$/,'}');let o;try{o=JSON.parse(t)}catch(e){o=JSON.parse(fixJSON(t))}
  if(!o.title||!Array.isArray(o.sections)||!Array.isArray(o.quiz))throw new Error('shape');
  o.quiz=o.quiz.filter(q=>q&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(+q.answer)).map(q=>({...q,answer:+q.answer}));if(!o.quiz.length)throw new Error('quiz');return o}
 function visual(v){if(!v||typeof v!=='object')return '';const t=v.type;
