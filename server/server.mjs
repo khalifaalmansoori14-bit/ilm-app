@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { authOn, authConfig, userFrom, planOf, kindOf, take, usage, LIMITS, deleteUser, customerOf } from "./accounts.mjs";
 import * as stripePay from "./payments.mjs";
 import * as polarPay from "./polar.mjs";
+import * as storePay from "./revenuecat.mjs";
 import { record, overBudget, spend, BACKUP } from "./costs.mjs";
 // Polar (merchant of record, no licence needed) wins if configured; otherwise Stripe (needs a UAE trade licence).
 const pay = polarPay.polarOn ? { name: "polar", ...polarPay } : { name: stripePay.paymentsOn ? "stripe" : null, ...stripePay };
@@ -140,7 +141,7 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === "/terms" || url.pathname === "/privacy") { res.writeHead(301, { location: url.pathname + ".html" }).end(); return; }
   // Launch checklist: what is switched on (never shows secrets).
-  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: modelNow(), signIn: authOn, payments: paymentsOn, paymentProvider: pay.name, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
+  if (url.pathname === "/v1/ready") return json(res, 200, { ai: hasKey, model: modelNow(), signIn: authOn, payments: paymentsOn, paymentProvider: pay.name, storeSubscriptions: storePay.on, trialDays: Number(process.env.ILM_TRIAL_DAYS ?? 7), company: COMPANY !== "Ilm", supportEmail: Boolean(SUPPORT), publicUrl: process.env.PUBLIC_URL || null, legal: ["/terms", "/privacy"] });
   if (url.pathname === "/v1/delete-account" && req.method === "POST") {
     const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
     try { if (pay.name === "polar") await pay.cancelAll(w.user.id); else await stripePay.cancelAll(await customerOf(w.user.id).catch(() => null)); await deleteUser(w.user.id); console.log("account deleted"); return json(res, 200, { ok: true }); }
@@ -148,7 +149,7 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === "/v1/config") return json(res, 200, { auth: authConfig, payments: paymentsOn, limits: LIMITS, support: SUPPORT || null });
   if (url.pathname === "/v1/stats") return json(res, 200, { wouldPay: interest, since: startedAt, ai: spend() });
-  if (url.pathname === "/v1/me") { const w = await who(req); return json(res, 200, { plan: w.plan, email: w.user && w.user.email, ...usage(w.id, w.plan) }); }
+  if (url.pathname === "/v1/me") { const w = await who(req); return json(res, 200, { plan: w.plan, id: w.user && w.user.id, email: w.user && w.user.email, ...usage(w.id, w.plan) }); }
   if (url.pathname === "/v1/checkout" && req.method === "POST") {
     if (!paymentsOn) return json(res, 503, { code: "payments_off" });
     const w = await who(req); if (!w.user) return json(res, 401, { code: "signin" });
@@ -167,6 +168,10 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/v1/polar-webhook" && req.method === "POST") {
     if (pay.name !== "polar") return json(res, 404, {});
     try { const code = await pay.webhook(await readRaw(req), req.headers); return json(res, code, { ok: code === 200 }); }
+    catch (e) { console.error(e.message); return json(res, 500, {}); }
+  }
+  if (url.pathname === "/v1/revenuecat-webhook" && req.method === "POST") {
+    try { const code = await storePay.webhook(await readRaw(req), req.headers); return json(res, code, { ok: code === 200 }); }
     catch (e) { console.error(e.message); return json(res, 500, {}); }
   }
   if (req.method === "GET") return serveStatic(req, res);

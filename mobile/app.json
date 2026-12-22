@@ -16,13 +16,15 @@
     "android": {
       "package": "ae.ilm.app",
       "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0f5257" },
-      "permissions": ["POST_NOTIFICATIONS"]
+      "permissions": ["POST_NOTIFICATIONS", "com.android.vending.BILLING"]
     },
     "plugins": [
       ["expo-notifications", { "color": "#0f5257" }]
     ],
     "extra": {
-      "ilmUrl": "https://ilm-1gi0.onrender.com"
+      "ilmUrl": "https://ilm-1gi0.onrender.com",
+      "revenuecatIos": "YOUR_REVENUECAT_IOS_PUBLIC_KEY",
+      "revenuecatAndroid": "YOUR_REVENUECAT_ANDROID_PUBLIC_KEY"
     }
   }
 }
