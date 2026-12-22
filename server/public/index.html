@@ -425,6 +425,25 @@ h2{color:#fff}
 .stat b.pop{animation:fxPop .6s cubic-bezier(.2,1.6,.4,1)}
 @media(max-width:600px){.pwall button{width:132px;height:90px}.tile.hasph{min-height:112px}}
 @media(prefers-reduced-motion:reduce){#fxAurora i,.tile .ph img,.fxph,.pwall .row,.go::after,.card::before,.holo::before,.pwall::before,.tile::before,.brand h1,.fxin{animation:none!important}.pwall .rows{overflow-x:auto}}
+/* ===== School mode ===== */
+.gbox input{font-size:24px;font-weight:600;min-height:64px}.gbox .go{min-height:64px}
+#schCurs,#schStreams .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+#v-school .chip[aria-pressed=true]{border-color:var(--neo);background:rgba(0,240,255,.16);color:#fff;font-weight:600}
+.hw{border:1.5px solid var(--line);border-radius:20px;padding:16px 18px;margin:18px 0 0;background:var(--card)}
+.hw label{display:flex;gap:10px;align-items:center}.hw label svg.i{color:var(--fx);font-size:24px}.hw .search{margin:10px 0 0}
+#hwA{white-space:pre-wrap}#hwA:not(:empty){margin-top:14px}
+.card h2,.card .txt,.card .hook,.opt,.why,.bigq{unicode-bidi:plaintext}
+.err:empty{display:none}
+.sgrid{margin:18px 0 0}.sgrid .sn{font-size:13px;opacity:.85}
+.tile.wait2:not([aria-pressed=true]){opacity:.72}
+#schUnits{scroll-margin-top:16px}.uh{display:flex;gap:12px;align-items:center;margin:26px 0 0;font-size:22px}.uh .dot{width:44px;height:44px;font-size:22px;flex:none}
+.un{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--fc) 75%,#000);color:#fff;font-size:15px}
+.ownb{margin-top:14px}.ownb .search{margin:0}
+.wk ol{margin:0;padding-inline-start:26px;display:grid;gap:10px;font-size:18px}.wk h2{white-space:pre-wrap}.wk li::marker{color:var(--fx);font-weight:700}
+.wk .wa{background:color-mix(in srgb,var(--good) 24%,transparent);border-radius:16px;padding:12px 16px}.wk .wa small{display:block;opacity:.85}.wk .wa b{font-size:20px}
+.mk .mrow{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:12px}.mk small{display:block;font-weight:600;color:var(--muted)}.mk .mrow p:last-child small{color:#5fe0a0}.mk .mrow span{font-size:18px}
+#fin .acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:600px){#schView .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#schView .kpi{padding:8px}#schView .kpi small{font-size:11.5px}.tabs{gap:2px}.tabs button{flex:none;padding:10px 11px;font-size:15px}.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* standalone app additions */
 .top{padding-top:max(clamp(22px,3.5vw,40px),calc(env(safe-area-inset-top) + 12px))}
@@ -456,6 +475,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-today" aria-selected="true" data-v="today">Today</button>
     <button role="tab" id="tab-explore" aria-selected="false" data-v="explore">Explore</button>
+    <button role="tab" id="tab-school" aria-selected="false" data-v="school">School</button>
     <button role="tab" id="tab-map" aria-selected="false" data-v="map">My map</button>
     <button role="tab" id="tab-lib" aria-selected="false" data-v="lib">Library</button>
   </nav>
@@ -470,6 +490,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
       <div class="grid" id="chips"></div>
       <button class="go" id="startBtn" disabled>Connecting…</button>
       <button class="promo" id="promoBtn" style="margin-top:26px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span><b id="promoT"></b><span class="small muted" id="promoS"></span></span></button>
+      <button class="promo" id="schPromo"><svg class="i" viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/></svg><span><b id="schPromoT"></b><span class="small muted" id="schPromoS"></span></span></button>
       <p class="small muted" id="aiNote"></p>
     </div>
     <div id="loading" class="load col" hidden><h3 id="loadMsg">Drawing your lesson…</h3><div class="bar"><i id="barI"></i></div></div>
@@ -497,6 +518,19 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
     </div>
     <div id="topicView" hidden></div>
     <div id="planView" hidden></div>
+  </section>
+  <section id="v-school" hidden>
+    <div id="schHome" class="col">
+      <h2 id="schT">What grade are you in?</h2>
+      <p class="muted" id="schS"></p>
+      <form class="search gbox" id="schForm"><input id="schG" autocomplete="off" maxlength="20"><button class="go" id="schBtn" type="submit">Show my year</button></form>
+      <p class="small err" id="schErr" role="alert"></p>
+      <span class="small muted" id="schCurT"></span>
+      <div class="chips" id="schCurs"></div>
+      <div id="schStreams" hidden></div>
+      <h3 id="schMineT" hidden></h3><ul class="tlist" id="schMine"></ul>
+    </div>
+    <div id="schView" hidden></div>
   </section>
   <section id="v-lib" hidden><div class="col"><h2 id="libTitle">Library</h2><ul class="lib" id="libList"></ul></div></section>
   <p class="note" id="saveNote"></p>
@@ -889,8 +923,8 @@ function renderPick(){if(!chosen)chosen=suggest();const sg=suggest();
  const doneToday=S.lessons.some(l=>l.date===today()&&l.total);
  $('startBtn').disabled=sample===undefined;
  $('startBtn').textContent=sample===undefined?L('connecting'):(doneToday?L('extra'):L('start'))}
-function renderAll(){texts();renderGrow();renderExplore();renderTop();renderPick();renderLib();drawMap();renderPanel();if(cur&&!$('lesson').hidden){const k=idx;renderLesson();idx=k;nav()}}
-function show(v){['today','explore','map','lib'].forEach(x=>{$('v-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-selected',x===v)});if(v==='map')drawMap()}
+function renderAll(){texts();renderGrow();renderExplore();renderSchool();renderTop();renderPick();renderLib();drawMap();renderPanel();if(cur&&!$('lesson').hidden){const k=idx;renderLesson();idx=k;nav()}}
+function show(v){['today','explore','school','map','lib'].forEach(x=>{$('v-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-selected',x===v)});if(v==='map')drawMap()}
 const ICONLIST=Object.keys(IC).join(', ');
 function prompt(field,focus){const past=S.lessons.slice(-25).reverse().map(l=>`- [${l.field}] ${l.title} (ideas: ${arr(l.concepts).join(', ')})`).join('\n')||'(none yet)';
  const n=S.lessons.filter(l=>l.field===field).length;
@@ -973,19 +1007,20 @@ Return ONLY one <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"> e
 const sayBtn=i=>tts?`<button class="say" data-say="${i}">${ic('message')}${esc(L('listen'))}</button>`:'';
 async function startLesson(focus){if(!sample){openLesson(STARTER,false,true);return}
  show('today');window.scrollTo({top:0});$('pick').hidden=true;$('lesson').hidden=true;$('loading').hidden=false;$('barI').style.width='4%';$('loadMsg').textContent=L('writing');
- try{const r=await sample(prompt(chosen,focus),{modelTier:'default',onText:({text})=>{const w=String(text).split(/\s+/).length;$('barI').style.width=Math.min(96,4+w/6)+'%';$('loadMsg').textContent=L('writing')+' '+w+' '+L('words')}});
-  const o=parse(r.text);o.id='l'+Date.now().toString(36);o.field=chosen;o.lang=S.lang;o.date=today();if(focus){if(focus.pid){o.planId=focus.pid;const pl=plans[focus.pid];if(pl&&focus.skill!==undefined){pl.skillLessons=pl.skillLessons||{};pl.skillLessons[focus.skill]=o.id;persistPlan(pl)}if(pl&&focus.path!==undefined){pl.pathLessons=pl.pathLessons||{};pl.pathLessons[focus.path]=o.id;persistPlan(pl)}}o.topicId=focus.tid;o.nodeKey=focus.key;const tp=topics[focus.tid];if(tp){tp.learned=tp.learned||{};tp.learned[focus.key]=o.id;persistTopic(tp)}}
+ try{const r=await sample(focus&&focus.school?schoolPrompt(plans[focus.pid],focus.school):prompt(chosen,focus),{modelTier:'default',onText:({text})=>{const w=String(text).split(/\s+/).length;$('barI').style.width=Math.min(96,4+w/6)+'%';$('loadMsg').textContent=L('writing')+' '+w+' '+L('words')}});
+  const o=parse(r.text);o.id='l'+Date.now().toString(36);o.field=chosen;o.lang=S.lang;o.date=today();if(focus){if(focus.school)o.school=focus.school;if(focus.pid){o.planId=focus.pid;const pl=plans[focus.pid];if(pl&&focus.skill!==undefined){pl.skillLessons=pl.skillLessons||{};pl.skillLessons[focus.skill]=o.id;persistPlan(pl)}if(pl&&focus.path!==undefined){pl.pathLessons=pl.pathLessons||{};pl.pathLessons[focus.path]=o.id;persistPlan(pl)}}o.topicId=focus.tid;o.nodeKey=focus.key;const tp=topics[focus.tid];if(tp){tp.learned=tp.learned||{};tp.learned[focus.key]=o.id;persistTopic(tp)}}
   bodies[o.id]=o;S.lessons.push({id:o.id,date:o.date,field:o.field,title:o.title,keyIdea:o.keyIdea,concepts:arr(o.concepts),score:0,total:0});persist(o);
   $('loading').hidden=true;openLesson(o,false);renderTop();renderLib()}
- catch(e){$('loading').hidden=true;$('pick').hidden=false;if(focus&&focus.pid){openPlan(focus.pid)}else if(focus){show('explore');openTopic(focus.tid)}$('aiNote').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):L('fail'))}</span>`;if(e&&e.code==='not_granted'){sample=null;renderPick()}}}
+ catch(e){$('loading').hidden=true;$('pick').hidden=false;if(focus&&focus.pid){if(focus.school)schErr=e&&e.code==='rate_limited'?L('busy'):L('fail');openPlan(focus.pid)}else if(focus){show('explore');openTopic(focus.tid)}$('aiNote').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):L('fail'))}</span>`;if(e&&e.code==='not_granted'){sample=null;renderPick()}}}
 function openLesson(o,review,isSample){if(!isSample&&o.subject&&!o.drawing)setTimeout(()=>drawSubject(o),0);cur=o;curReview=!!review;answers=o.quiz.map(()=>null);cur._sample=!!isSample;show('today');$('pick').hidden=true;$('lesson').hidden=false;idx=0;renderLesson();$('deck').scrollTo({left:0});window.scrollTo({top:0})}
 function cards(o){const fd=FD(o.field);const secs=arr(o.sections);const c=[];
- c.push(`<section class="card cover"><div class="art">${coverArt(o)}</div><div class="cardtop"><span class="tag">${ic(fd[3])}${esc(fname(o.field))}${o._sample?' · '+esc(L('sample')):''}${curReview?' · '+esc(L('review')):''}</span>${sayBtn('c')}</div><div style="flex:1"></div>${o._sample?`<p class="small">${esc(L('noAI'))}</p>`:''}<h2>${esc(o.title)}</h2><p class="hook">${esc(o.hook)}</p><p class="meta">${esc(L('meta').replace('{c}',secs.length).replace('{q}',o.quiz.length))}</p></section>`);
+ c.push(`<section class="card cover"><div class="art">${coverArt(o)}</div><div class="cardtop"><span class="tag">${ic(o.school?SUB[o.school.id][2]:fd[3])}${esc(o.school?subName(o.school.id):fname(o.field))}${o._sample?' · '+esc(L('sample')):''}${curReview?' · '+esc(L('review')):''}</span>${sayBtn('c')}</div><div style="flex:1"></div>${o._sample?`<p class="small">${esc(L('noAI'))}</p>`:''}<h2>${esc(o.title)}</h2><p class="hook">${esc(o.hook)}</p><p class="meta">${esc((o.school?sc('meta'):L('meta')).replace('{c}',secs.length).replace('{q}',o.quiz.length))}</p></section>`);
  if(o.background&&arr(o.background.who).length){const bg=o.background;
   c.push(`<section class="card"><div class="cardtop"><span class="tag">${ic('people')}${esc(L('whoT'))}</span>${sayBtn('g')}</div>${bg.setting?`<h2 style="display:flex;gap:10px;align-items:center">${ic('pin')}${esc(bg.setting)}</h2>`:''}<ul class="who">${arr(bg.who).slice(0,5).map(w=>`<li><span class="dot" data-wiki="${esc(w&&w.name)}">${ic(w&&w.icon)}</span><div><b>${esc(w&&w.name)}</b>${esc(w&&w.is)}<br><a class="plink" href="${photoUrl(w&&w.name)}" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a></div></li>`).join('')}</ul></section>`)}
  if(o.subject&&o.subject.what){const sj=o.subject,wq=encodeURIComponent(sj.wiki||sj.name||o.title);
   c.push(`<section class="card"><div class="cardtop"><span class="tag">${ic('eye')}${esc(L('what'))}</span>${sayBtn('w')}</div><h2>${esc(sj.name)}</h2><figure class="realpic" data-wiki="${esc(sj.wiki||sj.name)}" hidden></figure><div class="pic" id="pic"></div><p class="txt">${esc(sj.what)}</p>${arr(sj.facts).length?`<div class="facts">${arr(sj.facts).slice(0,4).map(f=>`<span>${esc(f&&f.label)}<b>${esc(f&&f.value)}</b></span>`).join('')}</div>`:''}<div class="links"><a href="https://commons.wikimedia.org/w/index.php?search=${wq}&amp;title=Special:MediaSearch&amp;type=image" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(String(sj.wiki||sj.name||'').replace(/ /g,'_'))}" target="_blank" rel="noopener">${ic('book')}${esc(L('wiki'))}</a></div></section>`)}
  secs.forEach((s,i)=>c.push(`<section class="card"><div class="cardtop"><span class="tag">${i+1} / ${secs.length}</span>${sayBtn(i)}</div><h2>${esc(s.heading)}</h2><div class="vis">${visual(s.visual)}</div><p class="txt">${esc(s.text)}</p></section>`));
+ if(o.school)c.push(...schoolCards(o));
  if(o.lessons&&(o.lessons.happened||arr(o.lessons.should).length)){const ls=o.lessons;
   c.push(`<section class="card les"><div class="cardtop"><span class="tag">${ic('warning')}${esc(L('lessonsT'))}</span>${sayBtn('l')}</div>${ls.happened?`<div class="blk"><b>${ic('clock')}${esc(L('happened'))}</b>${esc(ls.happened)}</div>`:''}${arr(ls.should).length?`<div class="blk"><b>${ic('target')}${esc(L('should'))}</b><ol>${arr(ls.should).slice(0,4).map(x=>`<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}${ls.forYou?`<div class="you"><small>${esc(L('forYou'))}</small>${esc(ls.forYou)}</div>`:''}</section>`)}
  if(o.counter&&o.counter.case){const ct=o.counter;
@@ -998,11 +1033,11 @@ function renderLesson(){const o=cur;document.documentElement.style.setProperty('
 function renderQ(i){const q=cur.quiz[i],a=answers[i];
  $('q'+i).innerHTML=`<span class="qn">${esc(L('quizN').replace('{n}',i+1).replace('{t}',cur.quiz.length))}</span><h2>${esc(q.q)}</h2><div>${q.options.map((op,j)=>{let c='';if(a!==null){if(j===q.answer)c='right';else if(j===a)c='wrong'}return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${a!==null?'disabled':''}>${esc(op)}</button>`}).join('')}</div>${a!==null?`<p class="why">${esc(q.why)}</p>`:''}`}
 function renderFin(){const o=cur,el=$('fin');if(!answers.every(a=>a!==null)){el.innerHTML=`<p class="muted">${esc(L('pickAns'))}</p>`;return}
- const sc=answers.filter((a,i)=>a===o.quiz[i].answer).length,t=o.quiz.length,p=sc/t,C=2*Math.PI*60;
- el.innerHTML=`<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg class="donut" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--soft)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="var(--fc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font-size:30px;font-weight:700;fill:var(--ink)">${sc}/${t}</text></svg><div><h2>${esc(L('score').replace('{s}',sc).replace('{t}',t))}</h2>${curReview||o._sample?'':`<p class="muted">${esc(L('done'))}</p>`}<p><button class="go" id="shareBtn">${ic('message')}${esc(g('share'))}</button></p><p class="small muted" id="shareNote"></p></div></div>
+ const pts=answers.filter((a,i)=>a===o.quiz[i].answer).length,t=o.quiz.length,p=pts/t,C=2*Math.PI*60;const sp=o.school&&plans[o.planId],nk=sp&&nextKey(sp,o.school.key);
+ el.innerHTML=`<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg class="donut" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--soft)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="var(--fc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font-size:30px;font-weight:700;fill:var(--ink)">${pts}/${t}</text></svg><div><h2>${esc(L('score').replace('{s}',pts).replace('{t}',t))}</h2>${curReview||o._sample?'':`<p class="muted">${esc(o.school?sc('saved'):L('done'))}</p>`}<p class="acts">${nk?`<button class="go" id="nextTopic" data-key="${nk}">${esc(sc('next'))}</button> `:''}<button class="${nk?'ghost':'go'}" id="shareBtn">${ic('message')}${esc(g('share'))}</button></p><p class="small muted" id="shareNote"></p></div></div>
  ${o.think?`<h3>${esc(L('think'))}</h3><p class="txt">${esc(o.think)}</p>`:''}
- ${sample?`<h3>${esc(L('ask'))}</h3><textarea id="askQ" placeholder="${esc(L('askPh'))}"></textarea><p><button class="go" id="askBtn">${esc(L('askBtn'))}</button></p><div class="answer" id="askA"></div>`:''}
- <p><button class="ghost" id="backBtn">${esc(o.planId?L('backPlan'):o.topicId?L('backTopic'):L('again'))}</button></p>`}
+ ${sample?`<h3>${esc(L('ask'))}</h3><textarea id="askQ" placeholder="${esc(o.school?sc('askPh'):L('askPh'))}"></textarea><p><button class="go" id="askBtn">${esc(L('askBtn'))}</button></p><div class="answer" id="askA"></div>`:''}
+ <p><button class="ghost" id="backBtn">${esc(o.school?sc('back'):o.planId?L('backPlan'):o.topicId?L('backTopic'):L('again'))}</button></p>`}
 function nav(){$('dots').innerHTML=Array.from({length:nCards},(_,i)=>`<span class="${i===idx?'on':''}"></span>`).join('');
  $('prevBtn').textContent=L('prev');$('prevBtn').disabled=idx===0;const qi=idx-(nCards-1-cur.quiz.length);
  const blocked=qi>=0&&qi<cur.quiz.length&&answers[qi]===null;$('nextBtn').textContent=idx>=nCards-2?L('finish'):L('next');$('nextBtn').disabled=idx>=nCards-1||blocked}
@@ -1014,7 +1049,7 @@ function answer(i,j){if(answers[i]!==null)return;answers[i]=j;
 async function speak(k){if(!tts)return;const o=cur;let t='';if(k==='c')t=o.title+'. '+o.hook;else if(k==='k')t=o.keyIdea+(o.connection?' '+o.connection:'');else if(k==='g'){const g=o.background;t=[g.setting,...arr(g.who).map(w=>w.name+': '+w.is)].filter(Boolean).join('. ')}else if(k==='b'){const x=o.counter;t=[x.case+'. '+(x.story||''),x.why,...arr(x.test)].filter(Boolean).join(' ')}else if(k==='w')t=o.subject.name+'. '+o.subject.what;else if(k==='l'){const x=o.lessons;t=[x.happened,...arr(x.should),x.forYou].filter(Boolean).join('. ')}else{const s=arr(o.sections)[+k];if(!s)return;t=s.heading+'. '+s.text}
  try{await tts.speak(t,{language:S.lang})}catch(e){}}
 async function ask(){const q=$('askQ').value.trim();if(!q||!sample)return;const out=$('askA');out.textContent='…';$('askBtn').disabled=true;
- try{const r=await sample(`You are Ilm, a tutor. The learner just studied this lesson:\n${JSON.stringify({title:cur.title,sections:arr(cur.sections).map(s=>({heading:s.heading,text:s.text})),keyIdea:cur.keyIdea})}\nTheir question: ${q}\nAnswer in ${S.lang==='ar'?'Modern Standard Arabic':'plain English'}, under 120 words, concrete, and end with one short question that makes them think. Plain text, no markdown.`,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+ try{const r=await sample(`You are Ilm, a tutor. The learner just studied this lesson:\n${JSON.stringify({title:cur.title,sections:arr(cur.sections).map(s=>({heading:s.heading,text:s.text})),keyIdea:cur.keyIdea})}\nTheir question: ${q}\n${cur.school&&plans[cur.planId]?`They are a school student: ${gradeFor(plans[cur.planId])}. Explain it a different, simpler way at that level, with a small example, suitable for a child.\n`:''}Answer in ${S.lang==='ar'?'Modern Standard Arabic':'plain English'}, under 120 words, concrete, and end with one short question that makes them think. Plain text, no markdown.`,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
  catch(e){out.textContent=e&&e.code==='rate_limited'?L('busy'):L('fail')}$('askBtn').disabled=false}
 function renderLib(){const ls=S.lessons.slice().reverse();
  $('libList').innerHTML=ls.length?ls.map(l=>{const fd=FD(l.field);return `<li><button data-id="${esc(l.id)}" style="--fc:${fd[4]}"><span class="dot">${ic(fd[3])}</span><span><span class="d">${esc(l.date)} · ${esc(fname(l.field))}</span>${esc(l.title)}</span><span class="s">${l.total?esc(l.score)+'/'+esc(l.total):'…'}</span></button></li>`}).join(''):`<li class="muted">${esc(L('libEmpty'))}</li>`}
@@ -1037,7 +1072,143 @@ function drawMap(){const s=$('wheel');const W=s.clientWidth,H=s.clientHeight;if(
 function renderPanel(){const k=sel||suggest();const fd=FD(k);const ls=S.lessons.filter(l=>l.field===k&&l.total);const cs=[...new Set(ls.flatMap(l=>arr(l.concepts)))];
  $('panel').style.setProperty('--fc',fd[4]);
  $('panel').innerHTML=`<span class="tag">${ic(fd[3])}${esc(fname(k))}</span><h3>${ls.length} ${esc(L('lessonsIn'))}</h3>${ls.length?`<ul>${ls.map(l=>`<li>${esc(l.title)} <span class="muted small">${esc(l.score)}/${esc(l.total)}</span></li>`).join('')}</ul><h3>${esc(L('concepts'))}</h3><p>${cs.map(esc).join(' · ')}</p>`:`<p class="muted">${esc(L('none'))}</p>`}`}
-document.addEventListener('click',async e=>{const b=e.target.closest('button,path,text,g[data-b]');if(!b)return;
+/* ===== SCHOOL MODE: type your grade, see every subject, unit and topic, learn any of them ===== */
+const SC={en:{tab:'School',t:'What grade are you in?',s:'Type your grade. See everything taught this year, and learn any of it step by step.',ph:'Grade, e.g. 9',phUk:'Year, e.g. 10',btn:'Show my year',cur:'Which curriculum?',stream:'Which stream?',gen:'General',adv:'Advanced',grade:'Grade',year:'Year',bad:'Type a number from {m} to {n}.',young:'School mode starts at {g} for now. Younger grades are coming.',mine:'My school years',change:'Change grade',subjects:'subjects',units:'units',topics:'topics',done:'learned',loading:'Loading your subjects…',tapLoad:'Tap to load',fail:'Some subjects did not load. Tap one to try again.',note:'An AI outline of what this grade usually covers. Your school may use another order, so check it against your book.',hw:'Stuck on homework?',hwPh:'Type the question',hwBtn:'Explain it',hwLoad:'Working it out…',own:'Not on the list?',ownPh:'Type a topic from your book',ownBtn:'Teach me',ownT:'From my book',worked:'Worked example',tryF:'Try it yourself first, then check each step.',step:'Show the next step',step1:'Show the first step',ans:'Answer',mist:'Common mistakes',wrong:'Mistake',right:'Do this instead',back:'Back to my subjects',next:'Next topic',saved:'Saved. Ilm will quiz you on it again later so you remember it.',askPh:'e.g. Why do we do that step?',meta:'Lesson, worked examples and {q} practice questions',promoT:'At school? Enter your grade',promoS:'See every subject and topic for your year, and learn them step by step.'},
+ar:{tab:'المدرسة',t:'في أي صف أنت؟',s:'اكتب صفك. شاهد كل ما يُدرَّس هذا العام، وتعلّم أي جزء منه خطوة بخطوة.',ph:'الصف، مثال: 9',phUk:'السنة، مثال: 10',btn:'اعرض منهجي',cur:'أي منهج؟',stream:'أي مسار؟',gen:'العام',adv:'المتقدم',grade:'الصف',year:'السنة',bad:'اكتب رقمًا من {m} إلى {n}.',young:'يبدأ وضع المدرسة من {g} حاليًا. الصفوف الأصغر قادمة.',mine:'سنواتي الدراسية',change:'تغيير الصف',subjects:'مواد',units:'وحدات',topics:'مواضيع',done:'تعلّمتها',loading:'جارٍ تحميل موادك…',tapLoad:'اضغط للتحميل',fail:'لم تُحمَّل بعض المواد. اضغط على مادة للمحاولة مرة أخرى.',note:'مخطط بالذكاء الاصطناعي لما يُدرَّس عادةً في هذا الصف. قد يختلف الترتيب في مدرستك، فقارنه بكتابك.',hw:'هل توقفت عند واجب؟',hwPh:'اكتب السؤال',hwBtn:'اشرحه لي',hwLoad:'جارٍ الحل…',own:'لم تجد الموضوع؟',ownPh:'اكتب موضوعًا من كتابك',ownBtn:'علّمني',ownT:'من كتابي',worked:'مثال محلول',tryF:'حاول بنفسك أولًا، ثم تحقق من كل خطوة.',step:'أظهر الخطوة التالية',step1:'أظهر الخطوة الأولى',ans:'الجواب',mist:'أخطاء شائعة',wrong:'خطأ',right:'الصواب',back:'العودة إلى موادي',next:'الموضوع التالي',saved:'حُفظ الدرس. سيختبرك «علم» فيه لاحقًا حتى لا تنساه.',askPh:'مثال: لماذا نقوم بهذه الخطوة؟',meta:'درس وأمثلة محلولة و{q} أسئلة تدريب',promoT:'هل أنت في المدرسة؟ اكتب صفك',promoS:'شاهد كل مواد ومواضيع عامك، وتعلّمها خطوة بخطوة.'}};
+const sc=k=>SC[S.lang][k];
+const CURR={moe:['UAE Ministry','وزارة التربية',12,'UAE Ministry of Education (MoE) curriculum'],uk:['British','البريطاني',13,'British curriculum'],us:['American','الأمريكي',12,'American curriculum (Common Core and NGSS, as taught in US-curriculum schools in the UAE)'],cbse:['Indian (CBSE)','الهندي (CBSE)',12,'Indian CBSE curriculum (NCERT books)'],ib:['IB','البكالوريا الدولية',12,'International Baccalaureate']};
+/* id: English, Arabic, icon, knowledge-map field, colour, photo */
+const SUB={math:['Mathematics','الرياضيات','chart','science','#3b6fe0','Mathematics'],fmath:['Further mathematics','الرياضيات المتقدمة','target','science','#5a4fcf','Fractal'],eng:['English','اللغة الإنجليزية','book','arts','#c2410c','Library'],elit:['English literature','الأدب الإنجليزي','scroll','arts','#a83232','William Shakespeare'],ara:['Arabic','اللغة العربية','message','arts','#0f7a5a','Arabic calligraphy'],sci:['Science','العلوم','flask','science','#1f8fb0','Laboratory'],phy:['Physics','الفيزياء','atom','science','#3946b0','Prism (optics)'],chem:['Chemistry','الكيمياء','flask','science','#b0386a','Chemistry'],bio:['Biology','الأحياء','leaf','medicine','#2f7d3f','Cell (biology)'],env:['Environmental science','علوم البيئة','leaf','science','#3f7d2f','Coral reef'],isl:['Islamic education','التربية الإسلامية','column','philosophy','#0f6b5a','Sheikh Zayed Grand Mosque'],soc:['Social studies & moral education','الدراسات الاجتماعية والتربية الأخلاقية','flag','politics','#8a6a1e','United Arab Emirates'],ait:['AI & technology','الذكاء الاصطناعي والتكنولوجيا','chip','technology','#4b46c0','Robot'],cs:['Computer science','علوم الحاسوب','chip','technology','#4b46c0','Computer'],his:['History','التاريخ','scroll','history','#9a5b13','Colosseum'],geo:['Geography','الجغرافيا','globe','politics','#1f7d8a','Earth'],sst:['Social science','العلوم الاجتماعية','globe','history','#9a5b13','Taj Mahal'],hum:['Individuals & societies','الأفراد والمجتمعات','people','history','#9a5b13','Silk Road'],bus:['Business studies','إدارة الأعمال','building','business','#0f6b5a','Skyscraper'],eco:['Economics','الاقتصاد','coin','economics','#2f7d3f','New York Stock Exchange'],acc:['Accountancy','المحاسبة','scale','business','#4a5a70','Accounting'],psy:['Psychology','علم النفس','brain','psychology','#b0386a','Human brain'],hea:['Health sciences','العلوم الصحية','heart','medicine','#c0392b','Stethoscope'],hin:['Hindi','اللغة الهندية','message','arts','#c2410c','Devanagari'],fre:['French','اللغة الفرنسية','message','arts','#3b5fc0','Eiffel Tower'],art:['Arts','الفنون','palette','arts','#b8420f','Painting'],des:['Design','التصميم','hammer','engineering','#4a5a70','3D printing'],pe:['Physical & health education','التربية البدنية والصحية','heart','medicine','#b03a2e','Association football']};
+const UAEX=['ara','isl','soc'];
+function subjectsOf(cur,g,st){const u=[...UAEX];
+ if(cur==='moe'){const c=['ara','eng','math'];const s=g<=9||(g===10&&st!=='adv')?['sci']:['phy','chem','bio'];return [...c,...s,'isl','soc','ait',...(g===9||g===10?['bus']:[]),...(g>=11?['hea']:[]),'art','pe']}
+ if(cur==='uk')return g<=6?['eng','math','sci','his','geo','cs','art',...u]:g<=9?['eng','math','sci','his','geo','cs','fre','art',...u]:g<=11?['eng','elit','math','phy','chem','bio','cs','bus','eco','his','geo',...u]:['math','fmath','phy','chem','bio','cs','eco','bus','psy','elit','his','geo',...u];
+ if(cur==='us')return g<=5?['eng','math','sci','his','cs','art',...u]:g<=8?['eng','math','sci','his','cs','art','pe',...u]:['eng','math',...(g===9?['bio']:g===10?['chem']:g===11?['phy']:['env']),'his',...(g>=11?['eco']:[]),'cs','art',...u];
+ if(cur==='cbse')return g<=2?['eng','hin','math','art',...u]:g<=5?['eng','hin','math','env','cs','art',...u]:g<=10?['eng','hin','math','sci','sst','cs',...u]:['eng','math','phy','chem','bio','cs','acc','bus','eco',...u];
+ return g<=5?['eng','math','sci','hum','art','pe',...u]:g<=10?['eng','math','sci','hum','des','fre','art','pe',...u]:['eng','math','phy','chem','bio','cs','eco','bus','his','psy',...u]}
+/* About age 13+: younger pupils need a verified parent-consent step first (UAE Child Digital Safety Law) */
+const minGrade=c=>c==='uk'?9:8;
+let schCur='moe',schStream='gen',schSub=null,schErr='';
+const schoolYear=()=>{const d=new Date(),y=d.getFullYear()-(d.getMonth()<7?1:0);return y+'-'+(y+1)};
+const gradeName=(cur,g)=>(cur==='uk'?sc('year'):sc('grade'))+' '+g;
+const schTitle=p=>gradeName(p.cur,p.grade)+(p.stream?' · '+sc(p.stream):'');
+const subName=id=>{const x=SUB[id];return x?(S.lang==='ar'?x[1]:x[0]):id};
+function gradeFor(p){const g=p.grade;const lv=p.cur==='uk'?(g<=2?'Key Stage 1':g<=6?'Key Stage 2':g<=9?'Key Stage 3':g<=11?'IGCSE / GCSE':'A Level (AS in Year 12, A2 in Year 13)'):p.cur==='ib'?(g<=5?'PYP':g<=10?'MYP':'Diploma Programme'):'';
+ return `${p.cur==='uk'?'Year':'Grade'} ${g}${p.stream?(p.stream==='adv'?', Advanced stream':', General stream'):''}${lv?', '+lv:''}, ${CURR[p.cur][3]}`}
+const ageOf=p=>p.cur==='uk'?p.grade+4:p.grade+5;
+/* MoE teaches these in Arabic; everywhere else they follow the app language */
+const inArabic=(p,id)=>id==='ara'||(p.cur==='moe'&&(id==='isl'||id==='soc'));
+function syllabusPrompt(p,ids){return `You are Ilm, a school tutor in the UAE. List what a student in ${gradeFor(p)} is taught during school year ${p.sy}.
+Cover ONLY these subjects, in this order (id = subject): ${ids.map(i=>i+' = '+SUB[i][0]).join('; ')}.
+For each subject give 5-7 units in the usual teaching order for THIS exact grade, and 3-5 topics per unit. Topics must be specific enough to teach in one short lesson (e.g. "Solving linear equations with brackets", not "Algebra").
+Be faithful to the real curriculum at this level: no content from much higher or lower grades. If you are not sure of the official unit names, use the standard content for this level. Never invent chapter or page numbers.
+Language: ${p.lang==='ar'?'Modern Standard Arabic':'English'}, except: ${ids.filter(i=>inArabic(p,i)).map(i=>i).join(', ')||'none'} always in Arabic. Unit names max 6 words, topics max 9 words.
+Output plain lines only, no JSON, no numbering, no comments:
+# subject id
+## unit name
+- topic
+- topic`}
+function parseSyllabus(txt,ids){const out={};let s=null,u=null;String(txt).split('\n').slice(0,-1).concat(String(txt).endsWith('\n')?[]:[String(txt).split('\n').pop()]).forEach(l=>{l=l.trim();let m;
+ if(m=l.match(/^#\s+([a-z]+)\b/)){s=ids.includes(m[1])?m[1]:null;u=null;if(s)out[s]=out[s]||[]}
+ else if(s&&(m=l.match(/^##\s+(.+)/))){u={n:m[1].slice(0,90),t:[]};if(out[s].length<9)out[s].push(u)}
+ else if(u&&(m=l.match(/^[-*•]\s+(.+)/))&&u.t.length<7)u.t.push(m[1].slice(0,120))});
+ for(const k in out){out[k]=out[k].filter(x=>x.t.length);if(!out[k].length)delete out[k]}return out}
+const unitsOf=(p,id)=>arr(p.units&&p.units[id]);
+const ownOf=(p,id)=>arr(p.own&&p.own[id]);
+const schKeys=(p,id)=>[...unitsOf(p,id).flatMap((u,i)=>u.t.map((_,j)=>`${id}-${i}-${j}`)),...ownOf(p,id).map((_,j)=>`${id}-own-${j}`)];
+const isDone=(p,k)=>!!(p.pathLessons&&p.pathLessons[k]);
+function schCounts(p){const ks=p.subs.flatMap(id=>schKeys(p,id));return [ks.filter(k=>isDone(p,k)).length,ks.length]}
+function renderSchool(){$('tab-school').textContent=sc('tab');$('schPromoT').textContent=sc('promoT');$('schPromoS').textContent=sc('promoS');
+ $('schT').textContent=sc('t');$('schS').textContent=sc('s');$('schG').placeholder=sc(schCur==='uk'?'phUk':'ph');$('schG').setAttribute('aria-label',sc('t'));$('schBtn').textContent=sc('btn');$('schCurT').textContent=sc('cur');
+ $('schCurs').innerHTML=Object.keys(CURR).map(k=>`<button type="button" class="chip" data-cur="${k}" aria-pressed="${k===schCur}">${esc(S.lang==='ar'?CURR[k][1]:CURR[k][0])}</button>`).join('');
+ schStreamBox();
+ const ys=arr(S.plans).filter(x=>isSch(x.id));$('schMineT').hidden=!ys.length;$('schMineT').textContent=sc('mine');
+ $('schMine').innerHTML=ys.map(x=>`<li><button data-sid="${esc(x.id)}" style="--fc:#3b6fe0"><span class="dot">${ic('book')}</span><span style="flex:1"><b>${esc(x.title)}</b><br><span class="small muted">${esc(x.loc||'')} · ${esc(x.done||0)} / ${esc(x.total||0)}</span></span></button></li>`).join('');
+ const p=S.school&&plans[S.school];if(p&&!$('schView').hidden)drawSchool(p)}
+const isSch=id=>/^s-/.test(String(id));
+const readGrade=()=>{const v=$('schG').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(/\byear\b/i.test(v)&&schCur!=='uk'){schCur='uk';renderSchool()}const m=v.match(/\d+/);return m&&!/\bkg/i.test(v)?+m[0]:0};
+function schStreamBox(){const g=readGrade(),on=schCur==='moe'&&g>=minGrade('moe')&&g<=12;$('schStreams').hidden=!on;$('schStreams').innerHTML=on?`<span class="small muted">${esc(sc('stream'))}</span><div class="chips">${['gen','adv'].map(k=>`<button type="button" class="chip" data-st="${k}" aria-pressed="${k===schStream}">${esc(sc(k))}</button>`).join('')}</div>`:''}
+async function startSchool(){const g=readGrade(),mx=CURR[schCur][2];const mn=minGrade(schCur);if(!g||g>mx||g<mn){$('schErr').textContent=g&&g<mn?sc('young').replace('{g}',gradeName(schCur,mn)):sc('bad').replace('{m}',mn).replace('{n}',mx);$('schG').focus();return}
+ $('schErr').textContent='';const st=schCur==='moe'&&g>=5?schStream:'';const id=['s',schCur,g,st||'x',S.lang].join('-');let p=await getPlan(id);
+ if(!p){p={type:'school',id,cur:schCur,grade:g,stream:st,lang:S.lang,sy:schoolYear(),date:today(),loc:S.lang==='ar'?CURR[schCur][1]:CURR[schCur][0],subs:subjectsOf(schCur,g,st),units:{},own:{},pathLessons:{}};p.title=schTitle(p);plans[id]=p}
+ schSub=null;openSchool(id)}
+async function openSchool(id){const p=await getPlan(id);if(!p){S.school=null;closeSchool();return}S.school=id;show('school');$('schHome').hidden=true;$('schView').hidden=false;if(!schSub||!p.subs.includes(schSub))schSub=p.subs.includes('math')?'math':p.subs[0];
+ drawSchool(p);window.scrollTo({top:0});persistPlan(p);if(!p._loading&&p.subs.some(x=>!unitsOf(p,x).length))loadSchool(p)}
+function closeSchool(){$('schView').hidden=true;$('schHome').hidden=false;schSub=null;schErr='';renderSchool()}
+async function loadSchool(p){if(p._loading)return;const ids=p.subs.filter(x=>!unitsOf(p,x).length).sort((x,y)=>(y==='math')-(x==='math'));if(!ids.length)return;p._loading=true;schErr='';const live=()=>S.school===p.id&&!$('schView').hidden;if(live())drawSchool(p);
+ if(sample===undefined)for(let i=0;i<40&&sample===undefined;i++)await new Promise(r=>setTimeout(r,250));
+ let code='';if(!sample)code='noAI';else{const take=(t,end)=>{const got=parseSyllabus(t,ids),ks=Object.keys(got);(end?ks:ks.slice(0,-1)).forEach(k=>{if(!unitsOf(p,k).length){p.units[k]=got[k];if(live()){markSub(p,k);if(k===schSub)drawUnits(p)}}})};
+  try{const r=await sample(syllabusPrompt(p,ids),{modelTier:'default',onText:({text})=>take(text,false)});take(r.text,true);if(ids.some(x=>!unitsOf(p,x).length))code='fail'}
+  catch(e){code=e&&e.code==='rate_limited'?'busy':'fail'}}
+ p._loading=false;schErr=code==='noAI'?L('noAI'):code==='busy'?L('busy'):code?sc('fail'):'';persistPlan(p);if(live())drawSchool(p)}
+const subLine=(p,id)=>{const n=schKeys(p,id),d=n.filter(k=>isDone(p,k)).length;return unitsOf(p,id).length?`${d} / ${n.length}`:p._loading?'…':sc('tapLoad')};
+function markSub(p,id){const b=document.querySelector(`#schView [data-sub="${id}"]`);if(b){b.classList.remove('wait2');b.querySelector('.sn').textContent=subLine(p,id)}const k=document.querySelectorAll('#schView .kpi b');if(k[1]){k[1].textContent=p.subs.reduce((a,x)=>a+unitsOf(p,x).length,0);k[2].textContent=schCounts(p)[1]}}
+function drawSchool(p){const v=$('schView');v.style.setProperty('--fc','#3b6fe0');const [d,t]=schCounts(p),un=p.subs.reduce((a,x)=>a+unitsOf(p,x).length,0);const hw=$('hwQ')?$('hwQ').value:'',ha=$('hwA')?$('hwA').textContent:'';
+ v.innerHTML=`<div class="thero" style="grid-template-columns:minmax(0,1fr)" data-ph="1"><div><button class="ghost" id="schChange">${esc(sc('change'))}</button><p style="margin-top:14px"><span class="tag">${ic('book')}${esc(S.lang==='ar'?CURR[p.cur][1]:CURR[p.cur][0])} · ${esc(p.sy)}</span></p><h2>${esc(schTitle(p))}</h2>
+  <div class="kpis">${[['subjects',p.subs.length],['units',un||'…'],['topics',t||'…'],['done',d]].map(([k,n])=>`<div class="kpi"><small>${esc(sc(k))}</small><b>${n}</b></div>`).join('')}</div><p class="est">${esc(sc('note'))}</p></div></div>
+ <form class="hw" id="hwForm"><label for="hwQ">${ic('bulb')}<b>${esc(sc('hw'))}</b></label><div class="search"><input id="hwQ" autocomplete="off" maxlength="600" placeholder="${esc(sc('hwPh'))}"><button class="go" type="submit" id="hwBtn">${esc(sc('hwBtn'))}</button></div><div class="answer" id="hwA" dir="auto" aria-live="polite"></div></form>
+ <p class="small err" id="schMsg" role="status">${esc(schErr)}</p>
+ <div class="grid sgrid">${p.subs.map(id=>{const x=SUB[id];return `<button class="tile ${unitsOf(p,id).length?'':'wait2'}" style="--fc:${x[4]}" data-sub="${id}" data-q="${esc(x[5])}" aria-pressed="${id===schSub}">${ic(x[2])}<span>${esc(subName(id))}</span><small class="sn">${esc(subLine(p,id))}</small></button>`}).join('')}</div>
+ <div id="schUnits"></div>`;$('hwQ').value=hw;$('hwA').textContent=ha;drawUnits(p)}
+function drawUnits(p){const box=$('schUnits');if(!box||!schSub)return;const id=schSub,x=SUB[id];box.style.setProperty('--fc',x[4]);const us=unitsOf(p,id),own=ownOf(p,id);
+ const nd=(k,name)=>`<button class="nd ${isDone(p,k)?'done':''}" data-tp="${k}"><span dir="auto">${esc(name)}</span>${ic(isDone(p,k)?'check':'book')}</button>`;
+ box.innerHTML=`<h3 class="uh"><span class="dot">${ic(x[2])}</span>${esc(subName(id))}</h3>${us.length?`<div class="branches">${us.map((u,i)=>`<section class="br"><h3 dir="auto"><span class="un">${i+1}</span>${esc(u.n)}</h3>${u.t.map((t,j)=>nd(`${id}-${i}-${j}`,t)).join('')}</section>`).join('')}</div>`:`<p class="muted">${esc(p._loading?sc('loading'):sc('tapLoad'))}</p>`}
+ <section class="br ownb"><h3>${esc(own.length?sc('ownT'):sc('own'))}</h3>${own.map((t,j)=>nd(`${id}-own-${j}`,t)).join('')}<form class="search" id="ownForm"><input id="ownQ" autocomplete="off" maxlength="120" placeholder="${esc(sc('ownPh'))}" aria-label="${esc(sc('ownPh'))}"><button class="go" type="submit">${esc(sc('ownBtn'))}</button></form></section>`}
+function topicAt(p,key){const [id,a,b]=key.split('-');if(a==='own'){const t=ownOf(p,id)[+b];return t&&{id,unit:'',topic:t}}const u=unitsOf(p,id)[+a];return u&&u.t[+b]?{id,unit:u.n,topic:u.t[+b]}:null}
+async function openTopicKey(p,key){const t=topicAt(p,key);if(!t)return;if(isDone(p,key)){const o=await getBody(p.pathLessons[key]);const l=S.lessons.find(y=>y.id===p.pathLessons[key]);if(o){openLesson(o,!!(l&&l.total));return}}
+ if(!sample){schErr=sample===undefined?L('connecting'):L('noAI');$('schMsg').textContent=schErr;return}
+ schErr='';chosen=SUB[t.id][3];startLesson({pid:p.id,path:key,school:{...t,key}})}
+function nextKey(p,key){const ks=schKeys(p,key.split('-')[0]);return ks.slice(ks.indexOf(key)+1).find(k=>!isDone(p,k))||null}
+function schoolPrompt(p,s){const ar=inArabic(p,s.id)&&p.cur==='moe';const lang=ar||S.lang==='ar'?'Modern Standard Arabic, simple':'clear, simple English';
+ return `You are Ilm, a patient private school tutor in the UAE. Teach ONE topic so well that the student needs no other tutor.
+Student: ${gradeFor(p)}, about ${ageOf(p)} years old.
+Subject: ${SUB[s.id][0]}.${s.unit?` Unit: "${s.unit}".`:''} Topic: "${s.topic}".
+Language: ${lang}.${/^(eng|elit|ara|hin|fre)$/.test(s.id)?` This is a language subject: words, sentences and texts being studied must be in ${SUB[s.id][0].replace(' literature','')}, explained in the language above.`:''} Use words a ${ageOf(p)}-year-old understands, and keep everything suitable for a child of that age.
+Rules:
+- Assume the student did not understand it in class. Start from what they already know, then build up one step at a time.
+- Stay at the level of this exact grade and curriculum: its methods, notation, units and typical exam questions.
+- Check every calculation and fact twice before you write it. If this is religious content, state only well-established, mainstream teaching and never write a verse or hadith from memory unless you are certain of it.
+- Write maths as plain text with Unicode (x², √, ×, ÷, ½, ≤, °). No LaTeX, no markdown.
+- 3 teaching cards in "sections": what it is and why; the method or main idea; how to use it. Heading max 6 words, text max 45 words, one visual each, a DIFFERENT type each time (labels max 4 words):
+  {"type":"timeline","items":[{"label":"","text":"max 8 words","icon":"..."}]} 3-5 items
+  {"type":"flow","items":[{"label":"","icon":"..."}]} 3-5 items, a method or process
+  {"type":"cycle","items":[{"label":"","icon":"..."}]} 3-4 items
+  {"type":"compare","left":{"title":"","icon":"...","points":["","",""]},"right":{"title":"","icon":"...","points":["","",""]}}
+  {"type":"bars","title":"","unit":"","items":[{"label":"","value":0}]} only with real numbers
+- Icons only from: ${ICONLIST}.
+- "subject" is the picture that makes the topic click: a labelled diagram (e.g. a balance scale for equations, a plant cell, a map). "wiki" is the exact English Wikipedia title closest to it.
+- "worked": 2 examples solved the way a teacher solves them on the board, easy then exam level, 2-5 short steps each. In subjects without calculations, use a typical exam question and build the model answer step by step.
+- "mistakes": 2 mistakes students really make here.
+- "quiz": 5 practice questions, easy to exam level, 4 options each. Wrong options come from real mistakes. Vary which option is correct. "why" only shows the working for the right answer; do not say where a wrong option comes from. After writing each question, solve it again and make sure "answer" points to the right option (0 is the first).
+Return ONLY a JSON object, no code fence:
+{"title":"max 8 words","hook":"one sentence: why this is useful or interesting","coverIcons":["icon","icon","icon"],"subject":{"name":"","what":"one plain sentence","facts":[{"label":"max 3 words","value":"short"}],"wiki":"","drawing":"what to draw, in English"},"sections":[{"heading":"","text":"","visual":{}}],"worked":[{"problem":"","steps":["",""],"answer":""}],"mistakes":[{"wrong":"max 16 words","right":"max 20 words"}],"keyIdea":"the one rule to remember","concepts":["2-4 word idea","",""],"quiz":[{"q":"","options":["","","",""],"answer":0,"why":""}]}`}
+function schoolCards(o){const c=[];arr(o.worked).filter(w=>w&&w.problem).slice(0,3).forEach((w,i,a)=>c.push(`<section class="card wk"><div class="cardtop"><span class="tag">${ic('hammer')}${esc(sc('worked'))} ${a.length>1?i+1:''}</span></div><h2 dir="auto">${esc(w.problem)}</h2><p class="small muted">${esc(sc('tryF'))}</p><ol>${arr(w.steps).map(x=>`<li dir="auto" hidden>${esc(x)}</li>`).join('')}</ol><div class="wa" hidden><small>${esc(sc('ans'))}</small><b dir="auto">${esc(w.answer)}</b></div><p><button class="ghost" data-step="1">${esc(sc('step1'))}</button></p></section>`));
+ const ms=arr(o.mistakes).filter(m=>m&&m.wrong);if(ms.length)c.push(`<section class="card mk"><div class="cardtop"><span class="tag">${ic('warning')}${esc(sc('mist'))}</span></div>${ms.slice(0,3).map(m=>`<div class="mrow"><p><small>✕ ${esc(sc('wrong'))}</small><span dir="auto">${esc(m.wrong)}</span></p><p><small>✓ ${esc(sc('right'))}</small><span dir="auto">${esc(m.right)}</span></p></div>`).join('')}</section>`);return c}
+function revealStep(b){const card=b.closest('.card'),h=card.querySelector('li[hidden]');if(h)h.hidden=false;if(card.querySelector('li[hidden]')){b.textContent=sc('step');return}card.querySelector('.wa').hidden=false;b.parentNode.remove()}
+async function homework(){const p=plans[S.school],q=$('hwQ').value.trim();if(!p||!q)return;if(!sample){$('hwA').textContent=L('noAI');return}
+ $('hwA').textContent=sc('hwLoad');$('hwBtn').disabled=true;const put=t=>{const el=$('hwA');if(el)el.textContent=t};
+ try{const r=await sample(`You are Ilm, a patient private school tutor. Student: ${gradeFor(p)}, about ${ageOf(p)} years old. Subject open on screen: ${SUB[schSub][0]}.
+The student is stuck on this schoolwork question: """${q}"""
+Answer in the language the question is written in. Teach, do not just give the answer: say in one line what the question is asking, solve it in short numbered steps with the reason for each, give the final answer, then one similar question for the student to try alone (without its answer). Use the methods of this grade. Check the calculation twice. If something is missing from the question, say what. If it is an essay or creative task, give a plan and an example opening instead of the whole text. Keep it suitable for a child of that age. If it is not schoolwork, say kindly that you help with schoolwork. Under 220 words. Plain text with line breaks, Unicode maths, no LaTeX, no markdown.`,{modelTier:'default',onText:({text})=>put(text)});put(r.text)}
+ catch(e){put(e&&e.code==='rate_limited'?L('busy'):L('fail'))}
+ if($('hwBtn'))$('hwBtn').disabled=false}
+function schoolClick(b){const p=plans[S.school];
+ if(b.dataset.cur){schCur=b.dataset.cur;$('schG').value=$('schG').value.replace(/year\s*/i,'');renderSchool();return true}
+ if(b.dataset.st){schStream=b.dataset.st;schStreamBox();return true}
+ if(b.dataset.sid){schSub=null;openSchool(b.dataset.sid);return true}
+ if(b.id==='schPromo'||b.dataset.v==='school'){if(S.school&&$('schView').hidden)openSchool(S.school);else show('school');return true}
+ if(b.id==='schChange'){S.school=null;persist();closeSchool();return true}
+ if(b.dataset.step){revealStep(b);return true}
+ if(!p)return false;
+ if(b.dataset.sub){schSub=b.dataset.sub;document.querySelectorAll('#schView [data-sub]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawUnits(p);if(!unitsOf(p,schSub).length&&!p._loading)loadSchool(p);$('schUnits').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return true}
+ if(b.dataset.tp){openTopicKey(p,b.dataset.tp);return true}
+ if(b.id==='nextTopic'){const k=b.dataset.key;leaveLesson();openTopicKey(p,k);return true}
+ return false}
+function leaveLesson(){if(tts){try{tts.stop()}catch(x){}}$('lesson').hidden=true;$('pick').hidden=false;cur=null;chosen=null;document.documentElement.style.removeProperty('--fc')}
+$('schForm').addEventListener('submit',e=>{e.preventDefault();startSchool()});
+$('schG').addEventListener('input',()=>{$('schErr').textContent='';schStreamBox()});
+$('schView').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='hwForm'){homework();return}const p=plans[S.school],q=$('ownQ').value.trim();if(!p||!q)return;p.own=p.own||{};const l=p.own[schSub]=ownOf(p,schSub);let i=l.indexOf(q);if(i<0){i=l.length;l.push(q);persistPlan(p)}openTopicKey(p,`${schSub}-own-${i}`)});
+document.addEventListener('click',async e=>{const b=e.target.closest('button,path,text,g[data-b]');if(!b||schoolClick(b))return;
  if(b.matches('.tabs button')){show(b.dataset.v);return}
  if(b.id==='langBtn'){S.lang=S.lang==='ar'?'en':'ar';persist();renderAll();return}
  if(b.matches('.tile')){chosen=b.dataset.k;renderPick();return}
@@ -1082,7 +1253,7 @@ function persistTopic(t){topics[t.id]=t;S.topics=S.topics||[];const i=S.topics.f
  if(db){const body=JSON.parse(JSON.stringify(t));saving=saving.then(()=>topicRef(t.id).set(body)).catch(()=>{})}persist()}
 async function getTopic(id){if(topics[id])return topics[id];if(db){try{const s=await topicRef(id).get();if(s.exists){topics[id]=JSON.parse(JSON.stringify(s.data()));return topics[id]}}catch(e){}}return null}
 function renderExplore(){const bz=exMode==='biz',gl=exMode==='goal';$('modeLearn').setAttribute('aria-pressed',exMode==='learn');$('modeBiz').setAttribute('aria-pressed',bz);$('modeGoal').setAttribute('aria-pressed',gl);const mb=(id,i,l,d)=>{$(id).innerHTML=`<span class="mi">${ic(i)}</span><b>${esc(L(l))}</b><small>${esc(S.lang==='ar'?d[1]:d[0])}</small>`};mb('modeLearn','book','learnLabel',['See the whole picture of any topic','افهم الصورة الكاملة لأي موضوع']);mb('modeBiz','building','bizLabel',['Costs, roadmap and skills to open it','التكاليف وخريطة الطريق والمهارات']);mb('modeGoal','target','goalLabel',['A learning path for your job or goal','مسار تعلّم لوظيفتك أو هدفك']);$('exTitle').textContent=gl?L('goalT'):bz?L('bizT'):L('exT');$('exSub').textContent=gl?L('goalS'):bz?L('bizS'):L('exS');$('exBtn').textContent=gl?L('goalBtn'):bz?L('bizBtn'):L('exBtn');$('exLoc').hidden=!bz;$('exLoc').placeholder=L('locPh');if(bz&&!$('exLoc').value)$('exLoc').value=S.lang==='ar'?'دبي، الإمارات':'Dubai, UAE';
- const ps=arr(S.plans);$('exPlansT').hidden=!ps.length;$('exPlansT').textContent=L('plansAll');$('exPlans').innerHTML=ps.map(p=>`<li><button data-pid="${esc(p.id)}" style="--fc:${p.type==='goal'?'#6b4e9b':'#0f6b5a'}"><span class="dot">${ic(p.type==='goal'?'target':'building')}</span><span style="flex:1"><b>${esc(p.title)}</b><br><span class="small muted">${esc(p.loc||'')} · ${esc(p.done||0)} / ${esc(p.total||0)}</span></span></button></li>`).join('');
+ const ps=arr(S.plans).filter(x=>!isSch(x.id));$('exPlansT').hidden=!ps.length;$('exPlansT').textContent=L('plansAll');$('exPlans').innerHTML=ps.map(p=>`<li><button data-pid="${esc(p.id)}" style="--fc:${p.type==='goal'?'#6b4e9b':'#0f6b5a'}"><span class="dot">${ic(p.type==='goal'?'target':'building')}</span><span style="flex:1"><b>${esc(p.title)}</b><br><span class="small muted">${esc(p.loc||'')} · ${esc(p.done||0)} / ${esc(p.total||0)}</span></span></button></li>`).join('');
  $('exQ').placeholder=gl?L('goalPh'):bz?L('bizPh'):L('exPh');$('exEx').innerHTML=(gl?L('goalEx'):bz?L('bizEx'):L('exEx')).map(x=>`<button class="chip" type="button">${esc(x)}</button>`).join('');
  const ts=arr(S.topics);$('exRecentT').hidden=!ts.length;
  $('exRecent').innerHTML=ts.map(t=>{const fd=FD(t.field);return `<li><button data-tid="${esc(t.id)}" style="--fc:${fd[4]}"><span class="dot">${ic(fd[3])}</span><span style="flex:1"><b>${esc(t.title)}</b><br><span class="small muted">${esc(t.n||0)} / ${esc(t.total||0)}</span></span></button></li>`}).join('');
@@ -1130,7 +1301,7 @@ function renderTopic(t){const fd=FD(t.field);const v=$('topicView');v.style.setP
  <div class="branches">${t.branches.map((b,i)=>`<section class="br" id="br${i}"><h3><span class="dot">${ic(b.icon)}</span>${esc(b.name)}</h3><a class="plink" href="${photoUrl(t.title+' '+b.name)}" target="_blank" rel="noopener">${ic('eye')}${esc(L('photos'))}</a><p>${esc(b.what)}</p>${b.insider?`<div class="ins"><b>${esc(L('insider'))}</b>${esc(b.insider)}</div>`:''}${arr(b.nodes).map((n,j)=>{const dn=t.learned&&t.learned[i+'-'+j];return `<button class="nd ${dn?'done':''}" data-n="${i}-${j}"><span>${esc(n.name)}<small>${esc(n.hook)}</small></span>${ic(dn?'check':'book')}</button>`}).join('')}</section>`).join('')}</div>
  ${arr(t.resources).length?`<h3 style="margin-top:28px">${esc(L('res'))}</h3><ul class="res">${arr(t.resources).slice(0,10).map(r=>`<li><a href="${esc(resLink(r))}" target="_blank" rel="noopener">${ic(RICON[r&&r.type]||'book')}<span><b>${esc(r&&r.name)}</b><small>${esc(r&&r.type)} · ${esc(r&&r.why)}</small></span></a></li>`).join('')}</ul>`:''}`}
 const planRef=id=>stateRef().collection('plans').doc(id);
-function planCounts(p){if(p.type==='goal'){return[Object.keys(p.pathLessons||{}).length,arr(p.path).length]}let d=0,t=0;arr(p.stages).forEach((st,i)=>{const n=arr(st.detail&&st.detail.steps).length;t+=n||1;d+=n?arr(st.detail.steps).filter((_,k)=>p.ticks&&p.ticks[i+'-'+k]).length:0});return[d,t]}
+function planCounts(p){if(p.type==='school')return schCounts(p);if(p.type==='goal'){return[Object.keys(p.pathLessons||{}).length,arr(p.path).length]}let d=0,t=0;arr(p.stages).forEach((st,i)=>{const n=arr(st.detail&&st.detail.steps).length;t+=n||1;d+=n?arr(st.detail.steps).filter((_,k)=>p.ticks&&p.ticks[i+'-'+k]).length:0});return[d,t]}
 function persistPlan(p){plans[p.id]=p;S.plans=S.plans||[];const [d,t]=planCounts(p);const sm={id:p.id,title:p.title,loc:p.loc,date:p.date,done:d,total:t};const i=S.plans.findIndex(x=>x.id===p.id);if(i>=0)S.plans[i]=sm;else S.plans.unshift(sm);
  const noU=(k,v)=>k&&k[0]==='_'?undefined:v;try{localStorage.setItem('ilm-plans',JSON.stringify(plans,noU))}catch(e){}
  if(db){const body=JSON.parse(JSON.stringify(p,noU));saving=saving.then(()=>planRef(p.id).set(body)).catch(()=>{})}persist()}
@@ -1161,7 +1332,7 @@ async function makePlan(q,loc){loc=loc||'Dubai, UAE';if(!await waitSample($('exE
   persistPlan(p);$('exLoad').hidden=true;openPlan(p.id)}
  catch(e){$('exLoad').hidden=true;$('exErr').innerHTML=`<span class="err">${esc(e&&e.code==='rate_limited'?L('busy'):e&&e.code==='not_granted'?L('noAI'):L('planFail'))}</span> <span class="small muted">(${esc(e&&(e.code||e.message)||'error')})</span>`}
  $('exBtn').disabled=false}
-async function openPlan(id){const p=await getPlan(id);if(!p)return;curPlan=id;openStage=null;show('explore');$('exHome').hidden=true;$('topicView').hidden=true;$('planView').hidden=false;renderPlan(p);window.scrollTo({top:0});if(p.type!=='goal'&&!arr(p.path).length&&!p._pathLoading)loadPath(p)}
+async function openPlan(id){if(isSch(id))return openSchool(id);const p=await getPlan(id);if(!p)return;curPlan=id;openStage=null;show('explore');$('exHome').hidden=true;$('topicView').hidden=true;$('planView').hidden=false;renderPlan(p);window.scrollTo({top:0});if(p.type!=='goal'&&!arr(p.path).length&&!p._pathLoading)loadPath(p)}
 function renderPlan(p){if(p.type==='goal')return renderGoal(p);const v=$('planView');v.style.setProperty('--fc','#0f6b5a');const c=p.currency;
  const lo=p.stages.reduce((a,x)=>a+(+x.costLow||0),0),hi=p.stages.reduce((a,x)=>a+(+x.costHigh||0),0);const [d,t]=planCounts(p);const mx=Math.max(...p.stages.map(x=>+x.costHigh||0),1);
  v.innerHTML=`<div class="thero" style="grid-template-columns:minmax(0,1fr)"><div><button class="ghost" id="allPlans">${esc(L('allT'))}</button><p style="margin-top:14px"><span class="tag">${ic('pin')}${esc(p.loc)}</span></p><h2>${esc(p.title)}</h2><p style="font-size:18px;opacity:.92">${esc(p.summary)}</p>
@@ -1353,7 +1524,7 @@ if(!RM&&matchMedia('(hover:hover)').matches){const cu=document.createElement('di
 const EXW=['Association football','Roblox','Russian invasion of Ukraine','Bitcoin','Formula One','Coffeehouse'];
 const qa=(root,sel)=>(root.matches&&root.matches(sel)?[root]:[]).concat([...root.querySelectorAll(sel)]);
 function decorate(root){
- qa(root,'.tile[data-k]:not([data-ph])').forEach(t=>{t.dataset.ph=1;const q=FP[t.dataset.k];if(!q)return;const put=u=>{if(!u||!t.isConnected)return;const w=document.createElement('span');w.className='ph';w.setAttribute('aria-hidden','true');const i=img(u);if(i.complete)t.classList.add('hasph');else i.onload=()=>t.classList.add('hasph');w.appendChild(i);t.prepend(w)};if(PHU['='+q])put(PHU['='+q]);else photo(q,true).then(put)});
+ qa(root,'.tile[data-k]:not([data-ph]),.tile[data-q]:not([data-ph])').forEach(t=>{t.dataset.ph=1;const q=t.dataset.q||FP[t.dataset.k];if(!q)return;const put=u=>{if(!u||!t.isConnected)return;const w=document.createElement('span');w.className='ph';w.setAttribute('aria-hidden','true');const i=img(u);if(i.complete)t.classList.add('hasph');else i.onload=()=>t.classList.add('hasph');w.appendChild(i);t.prepend(w)};if(PHU['='+q])put(PHU['='+q]);else photo(q,true).then(put)});
  qa(root,'#exEx .chip:not([data-ph])').forEach(c=>{c.dataset.ph=1;const k=[...c.parentNode.children].indexOf(c);photo(EXW[k]||c.textContent,!!EXW[k]).then(u=>{if(!u||!c.isConnected)return;const w=document.createElement('span');w.className='cph';const i=img(u);w.appendChild(i);i.onload=()=>c.prepend(w)})});
  qa(root,'.cover:not([data-ph])').forEach(cv=>{cv.dataset.ph=1;const d=cv.parentNode,f=d&&d.querySelector('[data-wiki]');const q=f&&f.dataset.wiki;if(q)backdrop(cv,q)});
  qa(root,'.thero:not([data-ph])').forEach(h=>{h.dataset.ph=1;const t=h.querySelector('h2');if(t)backdrop(h,t.textContent)});
@@ -1368,7 +1539,7 @@ function makeWall(){const home=$('exHome');if(!home||home.querySelector('.pwall'
  w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const x=WALL[+b.dataset.w];const ml=$('modeLearn');if(ml&&ml.getAttribute('aria-pressed')!=='true')ml.click();$('exQ').value=b.textContent;const f=$('exForm');f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}))})}
 function label(){const ar=document.documentElement.dir==='rtl'||document.documentElement.lang==='ar';document.querySelectorAll('.pwall button').forEach(b=>{const x=WALL[+b.dataset.w];b.lastChild.textContent=ar?x[1]:x[0]})}
 new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['dir','lang']});
-if(!RM){const glide=new MutationObserver(ms=>ms.forEach(m=>{const el=m.target;if(m.oldValue!==null&&!el.hidden&&el.matches('main>section,#pick,#lesson,#topicView,#planView,#exHome')){el.classList.remove('fxin');void el.offsetWidth;el.classList.add('fxin')}}));
+if(!RM){const glide=new MutationObserver(ms=>ms.forEach(m=>{const el=m.target;if(m.oldValue!==null&&!el.hidden&&el.matches('main>section,#pick,#lesson,#topicView,#planView,#exHome,#schHome,#schView')){el.classList.remove('fxin');void el.offsetWidth;el.classList.add('fxin')}}));
  glide.observe(document.querySelector('main')||document.body,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true,subtree:true});
  document.addEventListener('animationend',e=>{if(e.target.classList&&e.animationName==='fxEnter')e.target.classList.remove('fxin')});
  ['stStreak','stCount'].forEach(id=>{const el=$(id);if(el)new MutationObserver(()=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}).observe(el,{childList:true,characterData:true,subtree:true})})}
